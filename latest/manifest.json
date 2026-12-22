@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "not_initialized",
+  "latest_data_date": null,
+  "published_at_utc": null,
+  "source_snapshot": null,
+  "datasets": {},
+  "validation": {
+    "complete": false,
+    "note": "No market data has been published to this repository yet."
+  }
+}
