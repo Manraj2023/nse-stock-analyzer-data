@@ -3,23 +3,41 @@
   "snapshot_date": "2026-12-21",
   "source_repository": "Manraj2023/nse-stock-analyzer-backup",
   "source_branch": "backup-data",
+  "source_path": "backups/2026-12-21",
   "datasets": {
     "stocks": {
       "file": "stocks.json.gz",
       "rows": 1080,
-      "encoding": "gzip",
+      "content_encoding": "gzip",
       "copied": true
     },
     "daily_market_data": {
-      "file": "daily_market_data.json.gz",
+      "files": [
+        "history/2026-12-21/daily_market_data.part01.gz",
+        "history/2026-12-21/daily_market_data.part02.gz",
+        "history/2026-12-21/daily_market_data.part03.gz",
+        "history/2026-12-21/daily_market_data.part04.gz",
+        "history/2026-12-21/daily_market_data.part05.gz",
+        "history/2026-12-21/daily_market_data.part06.gz",
+        "history/2026-12-21/daily_market_data.part07.gz",
+        "history/2026-12-21/daily_market_data.part08.gz",
+        "history/2026-12-21/daily_market_data.part09.gz",
+        "history/2026-12-21/daily_market_data.part10.gz",
+        "history/2026-12-21/daily_market_data.part11.gz",
+        "history/2026-12-21/daily_market_data.part12.gz",
+        "history/2026-12-21/daily_market_data.part13.gz",
+        "history/2026-12-21/daily_market_data.part14.gz",
+        "history/2026-12-21/daily_market_data.part15.gz"
+      ],
       "rows": 135037,
-      "encoding": "gzip",
-      "copied": false
+      "content_encoding": "gzip",
+      "storage": "ordered binary chunks; concatenate bytes in ascending part order before gzip decompression",
+      "copied": true
     },
     "technical_indicators": {
       "file": "technical_indicators.json.gz",
       "rows": 5811,
-      "encoding": "gzip",
+      "content_encoding": "gzip",
       "copied": true
     }
   },
@@ -29,7 +47,7 @@
   ],
   "validation": {
     "complete": false,
-    "payload_decoded": false,
-    "note": "Daily market data transfer remains pending; gzip contents and schema require validation."
+    "gzip_payload_decoded_and_schema_validated": false,
+    "note": "Compressed data copied byte-for-byte. Daily market data is split into 15 ordered binary chunks for upload reliability. Application integration must concatenate chunks and validate gzip/JSON schemas."
   }
 }
