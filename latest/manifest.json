@@ -1,12 +1,15 @@
 {
   "schema_version": 1,
-  "status": "not_initialized",
+  "status": "partial_snapshot_transfer",
   "latest_data_date": null,
   "published_at_utc": null,
-  "source_snapshot": null,
-  "datasets": {},
+  "source_snapshot": "history/2026-12-21/manifest.json",
+  "datasets": {
+    "stocks": "history/2026-12-21/stocks.json.gz",
+    "technical_indicators": "history/2026-12-21/technical_indicators.json.gz"
+  },
   "validation": {
     "complete": false,
-    "note": "No market data has been published to this repository yet."
+    "note": "Partial transfer only. Not a production feed until daily_market_data is copied and all datasets are validated."
   }
 }
