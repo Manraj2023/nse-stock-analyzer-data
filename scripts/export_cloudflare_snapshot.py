@@ -13,7 +13,12 @@ def fetch_page(table, offset):
     query = urllib.parse.urlencode({"table": table, "offset": offset, "limit": PAGE_SIZE})
     req = urllib.request.Request(
         f"{BASE}/api/admin/export-backup?{query}",
-        headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/json"},
+        headers={
+            "Authorization": f"Bearer {TOKEN}",
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
     )
     try:
         with urllib.request.urlopen(req, timeout=90) as response:
