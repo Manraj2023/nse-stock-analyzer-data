@@ -62,18 +62,24 @@ if len(stock_symbols) < 600:
     raise ValueError(f"stocks dataset has only {len(stock_symbols)} unique symbols; minimum required is 600")
 
 daily_meta = manifest.get("datasets", {}).get("daily_market_data", {})
+daily_file = daily_meta.get("file")
 daily_files = daily_meta.get("files") or []
-if not daily_files:
-    daily_files = sorted(str(p.relative_to(ROOT)) for p in base.glob("daily_market_data.part*.gz"))
-if not daily_files:
-    raise ValueError("manifest has no daily_market_data chunk list")
-parts = []
-for name in daily_files:
-    p = ROOT / name
-    if not p.exists():
-        raise ValueError(f"missing daily data chunk: {name}")
-    parts.append(p.read_bytes())
-daily_raw = gzip.decompress(b"".join(parts))
+if daily_file:
+    daily_raw = decode_gzip(base / daily_file)
+else:
+    if not daily_files:
+        daily_files = sorted(str(p.relative_to(ROOT)) for p in base.glob("daily_market_data.part*.gz"))
+    if not daily_files:
+        raise ValueError("manifest has no daily_market_data file or chunk list")
+    parts = []
+    for name in daily_files:
+        p = ROOT / name
+        if not p.exists():
+            raise ValueError(f"missing daily data chunk: {name}")
+        parts.append(p.read_bytes())
+    # Legacy format: files are ordered byte ranges of ONE gzip stream, not
+    # individually compressed files. Concatenate exactly once, then validate.
+    daily_raw = gzip.decompress(b"".join(parts))
 daily_obj = parse_json_bytes(daily_raw, "daily_market_data")
 daily = rows_of(daily_obj)
 expected_daily = int(daily_meta.get("rows") or 0)
@@ -140,4 +146,4 @@ for target in (manifest_path, ROOT / "latest" / "manifest.json"):
             obj["status"] = "validated"
             obj["latest_data_date"] = DATE
             obj["source_snapshot"] = f"history/{DATE}/manifest.json"
-        target.write_text(json.dumps(obj, indent=2) + "\\n", encoding="utf-8")
+        target.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
