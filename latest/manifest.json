@@ -1,33 +1,22 @@
 {
   "schema_version": 1,
-  "status": "snapshot_copied_validation_pending",
-  "latest_data_date": "2026-12-21",
-  "published_at_utc": "2026-12-22T08:29:42.553Z",
-  "source_snapshot": "history/2026-12-21/manifest.json",
+  "status": "validated",
+  "latest_data_date": "2026-12-22",
+  "published_at_utc": "2026-12-23T11:46:50.591207+00:00",
+  "source_snapshot": "history/2026-12-22/manifest.json",
   "datasets": {
-    "stocks": "history/2026-12-21/stocks.json.gz",
-    "daily_market_data_chunks": [
-      "history/2026-12-21/daily_market_data.part01.gz",
-      "history/2026-12-21/daily_market_data.part02.gz",
-      "history/2026-12-21/daily_market_data.part03.gz",
-      "history/2026-12-21/daily_market_data.part04.gz",
-      "history/2026-12-21/daily_market_data.part05.gz",
-      "history/2026-12-21/daily_market_data.part06.gz",
-      "history/2026-12-21/daily_market_data.part07.gz",
-      "history/2026-12-21/daily_market_data.part08.gz",
-      "history/2026-12-21/daily_market_data.part09.gz",
-      "history/2026-12-21/daily_market_data.part10.gz",
-      "history/2026-12-21/daily_market_data.part11.gz",
-      "history/2026-12-21/daily_market_data.part12.gz",
-      "history/2026-12-21/daily_market_data.part13.gz",
-      "history/2026-12-21/daily_market_data.part14.gz",
-      "history/2026-12-21/daily_market_data.part15.gz"
-    ],
-    "technical_indicators": "history/2026-12-21/technical_indicators.json.gz"
+    "stocks": "history/2026-12-22/stocks.json.gz",
+    "daily_market_data": "history/2026-12-22/daily_market_data.json.gz",
+    "technical_indicators": "history/2026-12-22/technical_indicators.json.gz"
   },
   "validation": {
-    "complete": false,
-    "gzip_payload_decoded_and_schema_validated": false,
-    "note": "Initial snapshot copied; do not treat as production-ready until payload and schema validation is completed."
+    "complete": true,
+    "gzip_payload_decoded_and_schema_validated": true,
+    "validated_at_utc": "2026-12-23T11:46:51.319628+00:00",
+    "stocks_unique_symbols": 1121,
+    "latest_date_unique_symbols": 600,
+    "daily_rows": 136347,
+    "technical_indicator_rows": 7011,
+    "note": "Automated GitHub Actions validation passed."
   }
 }
