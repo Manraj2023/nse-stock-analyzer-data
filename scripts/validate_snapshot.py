@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Validate a dated public NSE snapshot before promoting its manifest."""
+import gzip, json, os, re, sys
+from pathlib import Path
+
+ROOT = Path(".")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE = os.environ.get("SNAPSHOT_DATE", "").strip()
+if not DATE:
+    dates = sorted((ROOT / "history").glob("????-??-??"))
+    dates = [p.name for p in dates if p.is_dir() and DATE_RE.match(p.name)]
+    if not dates:
+        raise SystemExit("FAIL: no dated history snapshot directory found")
+    DATE = dates[-1]
+
+base = ROOT / "history" / DATE
+manifest_path = base / "manifest.json"
+if not manifest_path.exists():
+    raise SystemExit(f"FAIL: missing {manifest_path}")
+manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+if manifest.get("snapshot_date") != DATE:
+    raise SystemExit("FAIL: snapshot_date does not match directory date")
+
+def decode_gzip(path):
+    if not path.exists():
+        raise ValueError(f"missing file: {path}")
+    raw = path.read_bytes()
+    if len(raw) < 2 or raw[:2] != b"\\x1f\\x8b":
+        raise ValueError(f"not a gzip stream: {path}")
+    return gzip.decompress(raw)
+
+def parse_json_bytes(data, label):
+    try:
+        return json.loads(data.decode("utf-8"))
+    except Exception as exc:
+        raise ValueError(f"{label}: invalid UTF-8 JSON: {exc}") from exc
+
+def rows_of(obj):
+    if isinstance(obj, list):
+        return obj
+    if isinstance(obj, dict):
+        for key in ("data", "rows", "results", "items", "records"):
+            if isinstance(obj.get(key), list):
+                return obj[key]
+    raise ValueError("decoded JSON is not an array or an object containing data/rows/results/items/records")
+
+def getv(row, names):
+    if not isinstance(row, dict):
+        return None
+    for key in names:
+        if key in row:
+            return row[key]
+    return None
+
+stocks_obj = parse_json_bytes(decode_gzip(base / "stocks.json.gz"), "stocks")
+stocks = rows_of(stocks_obj)
+if len(stocks) < 600:
+    raise ValueError(f"stocks dataset has {len(stocks)} rows; minimum required is 600")
+stock_symbols = {str(getv(r, ("symbol","tradingsymbol","ticker")) or "").upper() for r in stocks}
+stock_symbols.discard("")
+if len(stock_symbols) < 600:
+    raise ValueError(f"stocks dataset has only {len(stock_symbols)} unique symbols; minimum required is 600")
+
+daily_meta = manifest.get("datasets", {}).get("daily_market_data", {})
+daily_files = daily_meta.get("files") or []
+if not daily_files:
+    daily_files = sorted(str(p.relative_to(ROOT)) for p in base.glob("daily_market_data.part*.gz"))
+if not daily_files:
+    raise ValueError("manifest has no daily_market_data chunk list")
+parts = []
+for name in daily_files:
+    p = ROOT / name
+    if not p.exists():
+        raise ValueError(f"missing daily data chunk: {name}")
+    parts.append(p.read_bytes())
+daily_raw = gzip.decompress(b"".join(parts))
+daily_obj = parse_json_bytes(daily_raw, "daily_market_data")
+daily = rows_of(daily_obj)
+expected_daily = int(daily_meta.get("rows") or 0)
+if expected_daily and len(daily) != expected_daily:
+    raise ValueError(f"daily row count mismatch: manifest={expected_daily}, actual={len(daily)}")
+
+date_rows = []
+for row in daily:
+    row_date = getv(row, ("trade_date","date","trading_date"))
+    symbol = str(getv(row, ("symbol","tradingsymbol","ticker")) or "").upper()
+    if str(row_date)[:10] == DATE and symbol:
+        date_rows.append(symbol)
+unique_date_symbols = set(date_rows)
+if len(unique_date_symbols) < 600:
+    raise ValueError(f"{DATE} has only {len(unique_date_symbols)} distinct symbols; 600 required")
+
+ind_obj = parse_json_bytes(decode_gzip(base / "technical_indicators.json.gz"), "technical_indicators")
+indicators = rows_of(ind_obj)
+ind_meta = manifest.get("datasets", {}).get("technical_indicators", {})
+expected_ind = int(ind_meta.get("rows") or 0)
+if expected_ind and len(indicators) != expected_ind:
+    raise ValueError(f"technical indicator row count mismatch: manifest={expected_ind}, actual={len(indicators)}")
+
+# Ensure at least 600 latest-date rows have usable OHLCV values.
+bad = []
+for row in daily:
+    row_date = getv(row, ("trade_date","date","trading_date"))
+    if str(row_date)[:10] != DATE:
+        continue
+    symbol = str(getv(row, ("symbol","tradingsymbol","ticker")) or "").upper()
+    close = getv(row, ("close_price","close","last_price"))
+    volume = getv(row, ("volume","total_traded_qty","quantity"))
+    if symbol and (close is None or volume is None):
+        bad.append(symbol)
+if bad:
+    raise ValueError(f"{len(bad)} rows for {DATE} have missing close/volume; examples: {bad[:10]}")
+
+print(json.dumps({
+    "status": "validated",
+    "snapshot_date": DATE,
+    "stocks_rows": len(stocks),
+    "stocks_unique_symbols": len(stock_symbols),
+    "daily_rows": len(daily),
+    "latest_date_unique_symbols": len(unique_date_symbols),
+    "technical_indicator_rows": len(indicators)
+}, indent=2))
+
+# Promote only the manifest for this snapshot and the public latest pointer.
+from datetime import datetime, timezone
+for target in (manifest_path, ROOT / "latest" / "manifest.json"):
+    if target.exists():
+        obj = json.loads(target.read_text(encoding="utf-8"))
+        obj["validation"] = {
+            "complete": True,
+            "gzip_payload_decoded_and_schema_validated": True,
+            "validated_at_utc": datetime.now(timezone.utc).isoformat(),
+            "stocks_unique_symbols": len(stock_symbols),
+            "latest_date_unique_symbols": len(unique_date_symbols),
+            "daily_rows": len(daily),
+            "technical_indicator_rows": len(indicators),
+            "note": "Automated GitHub Actions validation passed."
+        }
+        if target.parent.name == "latest":
+            obj["status"] = "validated"
+            obj["latest_data_date"] = DATE
+            obj["source_snapshot"] = f"history/{DATE}/manifest.json"
+        target.write_text(json.dumps(obj, indent=2) + "\\n", encoding="utf-8")
