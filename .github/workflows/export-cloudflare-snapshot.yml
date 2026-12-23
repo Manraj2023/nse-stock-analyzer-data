@@ -2,6 +2,11 @@ name: Export and validate Cloudflare NSE snapshot
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/export-cloudflare-snapshot.yml"
+      - "scripts/export_cloudflare_snapshot.py"
 
 permissions:
   contents: write
