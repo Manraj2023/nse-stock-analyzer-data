@@ -1,0 +1,40 @@
+name: Export and validate Cloudflare NSE snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cloudflare-nse-export
+  cancel-in-progress: false
+
+jobs:
+  export-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Export fresh data from Cloudflare D1
+        env:
+          WORKER_URL: https://stock-analyzer-api.jassi-bhinder28.workers.dev
+          APP_ACCESS_TOKEN: ${{ secrets.APP_ACCESS_TOKEN }}
+        run: python scripts/export_cloudflare_snapshot.py
+      - name: Validate gzip, JSON, row counts and 600-stock coverage
+        run: python scripts/validate_snapshot.py
+      - name: Commit verified snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history/ latest/manifest.json
+          if git diff --cached --quiet; then
+            echo "No snapshot changes."
+            exit 0
+          fi
+          git commit -m "Export and validate fresh Cloudflare NSE snapshot"
+          git push
