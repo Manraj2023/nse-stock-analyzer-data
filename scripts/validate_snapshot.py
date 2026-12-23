@@ -25,7 +25,7 @@ def decode_gzip(path):
     if not path.exists():
         raise ValueError(f"missing file: {path}")
     raw = path.read_bytes()
-    if len(raw) < 2 or raw[:2] != b"\\x1f\\x8b":
+    if len(raw) < 2 or raw[:2] != b"\x1f\x8b":
         raise ValueError(f"not a gzip stream: {path}")
     return gzip.decompress(raw)
 
