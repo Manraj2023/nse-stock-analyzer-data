@@ -1,0 +1,54 @@
+name: Validate public NSE snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      snapshot_date:
+        description: "Snapshot date (YYYY-MM-DD); blank = newest history folder"
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - "history/**"
+      - "latest/manifest.json"
+      - "scripts/validate_snapshot.py"
+      - ".github/workflows/validate-public-data.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: validate-public-nse-snapshot
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate gzip, JSON, row counts and 600-stock coverage
+        env:
+          SNAPSHOT_DATE: ${{ inputs.snapshot_date }}
+        run: python scripts/validate_snapshot.py
+
+      - name: Commit validated manifest only
+        run: |
+          if git diff --quiet -- history/*/manifest.json latest/manifest.json; then
+            echo "No manifest changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history/*/manifest.json latest/manifest.json
+          git commit -m "Mark NSE snapshot validated"
+          git push
