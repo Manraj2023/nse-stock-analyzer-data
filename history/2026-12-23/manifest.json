@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-12-23",
+  "source": "Cloudflare Worker authenticated read-only D1 export",
+  "exported_at_utc": "2026-12-24T01:24:33.773536+00:00",
+  "datasets": {
+    "stocks": {
+      "file": "stocks.json.gz",
+      "rows": 1148,
+      "content_encoding": "gzip",
+      "validated_round_trip": true
+    },
+    "daily_market_data": {
+      "file": "daily_market_data.json.gz",
+      "rows": 136947,
+      "content_encoding": "gzip",
+      "validated_round_trip": true
+    },
+    "technical_indicators": {
+      "file": "technical_indicators.json.gz",
+      "rows": 7136,
+      "content_encoding": "gzip",
+      "validated_round_trip": true
+    }
+  },
+  "validation": {
+    "complete": true,
+    "gzip_payload_decoded_and_schema_validated": true,
+    "validated_at_utc": "2026-12-24T01:24:34.499052+00:00",
+    "stocks_unique_symbols": 1148,
+    "latest_date_unique_symbols": 600,
+    "daily_rows": 136947,
+    "technical_indicator_rows": 7136,
+    "note": "Automated GitHub Actions validation passed."
+  }
+}
