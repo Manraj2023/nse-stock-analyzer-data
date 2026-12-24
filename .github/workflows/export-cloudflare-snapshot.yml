@@ -1,6 +1,10 @@
 name: Export and validate Cloudflare NSE snapshot
 
 on:
+  # GitHub Actions uses UTC. These run at 00:30 IST and 06:45 IST every day.
+  schedule:
+    - cron: "30 19 * * *"
+    - cron: "15 1 * * *"
   workflow_dispatch:
   push:
     branches: [main]
