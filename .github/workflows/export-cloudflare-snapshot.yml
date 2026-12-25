@@ -1,16 +1,11 @@
 name: Export and validate Cloudflare NSE snapshot
 
 on:
-  # GitHub Actions uses UTC. These run at 00:30 IST and 06:45 IST every day.
+  # GitHub Actions uses UTC. Run once daily at 08:00 IST, after the
+  # Cloudflare D1 daily quota reset (05:30 IST) and the usual NSE EOD upload window.
   schedule:
-    - cron: "30 19 * * *"
-    - cron: "15 1 * * *"
+    - cron: "30 2 * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/export-cloudflare-snapshot.yml"
-      - "scripts/export_cloudflare_snapshot.py"
 
 permissions:
   contents: write
