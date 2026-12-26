@@ -36,7 +36,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate gzip, JSON, row counts and 600-stock coverage
+      - name: Validate gzip, JSON, row counts and full-universe data integrity
         env:
           SNAPSHOT_DATE: ${{ inputs.snapshot_date }}
         run: python scripts/validate_snapshot.py
