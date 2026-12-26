@@ -127,7 +127,7 @@ def main():
         # with DATE1 inside the CSV. This prevents a wrongly renamed file
         # from silently masquerading as another trading day.
         base=Path(label.split("!/",1)[0]).name
-        match=re.fullmatch(r"sec_bhavdata_full_(\\d{2})(\\d{2})(\\d{4})\\.csv",base,re.IGNORECASE)
+        match=re.fullmatch(r"sec_bhavdata_full_(\d{2})(\d{2})(\d{4})\.csv",base,re.IGNORECASE)
         if match:
             expected=f"{match.group(3)}-{match.group(2)}-{match.group(1)}"
             if expected != dt:
