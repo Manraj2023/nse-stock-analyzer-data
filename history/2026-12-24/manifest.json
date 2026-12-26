@@ -28,8 +28,13 @@
     }
   },
   "validation": {
-    "complete": false,
-    "gzip_payload_decoded_and_schema_validated": false,
-    "note": "Candidate awaiting GitHub Actions validation."
+    "complete": true,
+    "gzip_payload_decoded_and_schema_validated": true,
+    "validated_at_utc": "2026-12-26T08:14:51.461855+00:00",
+    "stocks_unique_symbols": 2824,
+    "latest_date_unique_symbols": 2814,
+    "daily_rows": 139761,
+    "technical_indicator_rows": 9960,
+    "note": "Automated GitHub Actions validation passed."
   }
 }
