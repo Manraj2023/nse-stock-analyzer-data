@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "validated",
   "latest_data_date": "2026-12-24",
-  "published_at_utc": "2026-12-26T08:49:21.031940+00:00",
+  "published_at_utc": "2026-12-26T12:03:02.439980+00:00",
   "source_snapshot": "history/2026-12-24/manifest.json",
   "datasets": {
     "stocks": "history/2026-12-24/stocks.json.gz",
@@ -12,7 +12,7 @@
   "validation": {
     "complete": true,
     "gzip_payload_decoded_and_schema_validated": true,
-    "validated_at_utc": "2026-12-26T08:49:21.031899+00:00",
+    "validated_at_utc": "2026-12-26T12:03:02.439965+00:00",
     "stocks_unique_symbols": 2965,
     "latest_date_unique_symbols": 2814,
     "daily_rows": 221000,
