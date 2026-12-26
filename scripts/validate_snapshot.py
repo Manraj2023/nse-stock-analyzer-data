@@ -112,10 +112,21 @@ for row in daily:
     symbol = str(getv(row, ("symbol","tradingsymbol","ticker")) or "").upper()
     close = getv(row, ("close_price","close","last_price"))
     volume = getv(row, ("volume","total_traded_qty","quantity"))
-    if symbol and (close is None or volume is None):
+    delivery_qty = getv(row, ("delivery_qty","deliverable_qty"))
+    delivery_pct = getv(row, ("delivery_pct","delivery_percentage"))
+    if symbol and (close is None or volume is None or delivery_qty is None or delivery_pct is None):
         bad.append(symbol)
 if bad:
-    raise ValueError(f"{len(bad)} rows for {DATE} have missing close/volume; examples: {bad[:10]}")
+    raise ValueError(f"{len(bad)} rows for {DATE} have missing OHLCV/delivery fields; examples: {bad[:10]}")
+
+latest_indicator_symbols = {
+    str(getv(r, ("symbol","tradingsymbol","ticker")) or "").upper()
+    for r in indicators
+    if str(getv(r, ("trade_date","date","trading_date")) or "")[:10] == DATE
+}
+latest_indicator_symbols.discard("")
+if len(latest_indicator_symbols) < 600:
+    raise ValueError(f"{DATE} has only {len(latest_indicator_symbols)} technical-indicator symbols; 600 required")
 
 print(json.dumps({
     "status": "validated",
@@ -145,5 +156,12 @@ for target in (manifest_path, ROOT / "latest" / "manifest.json"):
         if target.parent.name == "latest":
             obj["status"] = "validated"
             obj["latest_data_date"] = DATE
+            obj["published_at_utc"] = datetime.now(timezone.utc).isoformat()
             obj["source_snapshot"] = f"history/{DATE}/manifest.json"
+            obj["datasets"] = {
+                "stocks": f"history/{DATE}/stocks.json.gz",
+                "daily_market_data": f"history/{DATE}/daily_market_data.json.gz",
+                "technical_indicators": f"history/{DATE}/technical_indicators.json.gz"
+            }
+            obj["validation"]["latest_indicator_symbols"] = len(latest_indicator_symbols)
         target.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
