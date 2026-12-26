@@ -136,7 +136,8 @@ def main():
     if len(daily_keys)!=len(set(daily_keys)): raise ValueError("Merged daily history contains duplicate symbol/trade_date keys")
     required=("open_price","high_price","low_price","close_price","prev_close","volume","delivery_qty","delivery_pct")
     for row in daily:
-        if any(row.get(k) is None for k in required): raise ValueError(f"Daily row missing required scanner fields: {row.get('symbol')} {row.get('trade_date')}")
+        missing=[k for k in required if row.get(k) is None]
+        if missing: raise ValueError(f"Daily row missing required scanner fields: {row.get('symbol')} {row.get('trade_date')}: {missing}")
         o,h,l,c=(float(row[k]) for k in ("open_price","high_price","low_price","close_price"))
         if h < max(o,l,c) or l > min(o,c): raise ValueError(f"Invalid OHLC: {row.get('symbol')} {row.get('trade_date')}")
     indicator_keys=[(str(r.get("symbol","")).upper(),str(r.get("trade_date",""))[:10]) for r in inds]
