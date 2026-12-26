@@ -4,22 +4,27 @@ import gzip, json, os, re, sys
 from pathlib import Path
 
 ROOT = Path(".")
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-DATE = os.environ.get("SNAPSHOT_DATE", "").strip()
-if not DATE:
-    dates = sorted((ROOT / "history").glob("????-??-??"))
-    dates = [p.name for p in dates if p.is_dir() and DATE_RE.match(p.name)]
-    if not dates:
-        raise SystemExit("FAIL: no dated history snapshot directory found")
-    DATE = dates[-1]
-
-base = ROOT / "history" / DATE
-manifest_path = base / "manifest.json"
-if not manifest_path.exists():
-    raise SystemExit(f"FAIL: missing {manifest_path}")
-manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-if manifest.get("snapshot_date") != DATE:
-    raise SystemExit("FAIL: snapshot_date does not match directory date")
+DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+pointer_path = ROOT / "latest" / "manifest.json"
+pointer = json.loads(pointer_path.read_text(encoding="utf-8")) if pointer_path.exists() else {}
+snapshot_rel = pointer.get("source_snapshot", "")
+if snapshot_rel:
+    manifest_path = ROOT / snapshot_rel
+    base = manifest_path.parent
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    DATE = str(manifest.get("snapshot_date", "")).strip()
+else:
+    DATE = os.environ.get("SNAPSHOT_DATE", "").strip()
+    if not DATE:
+        dates = sorted(p.name for p in (ROOT / "history").glob("????-??-??") if p.is_dir() and DATE_RE.match(p.name))
+        if not dates: raise SystemExit("FAIL: no dated history snapshot directory found")
+        DATE = dates[-1]
+    base = ROOT / "history" / DATE
+    manifest_path = base / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+if not DATE_RE.match(DATE) or manifest.get("snapshot_date") != DATE:
+    raise SystemExit("FAIL: snapshot_date does not match manifest or is invalid")
+snapshot_prefix = str(base.relative_to(ROOT)).replace("\\\\","/")
 
 def decode_gzip(path):
     if not path.exists():
@@ -153,11 +158,11 @@ for target in (manifest_path, ROOT / "latest" / "manifest.json"):
             obj["status"] = "validated"
             obj["latest_data_date"] = DATE
             obj["published_at_utc"] = datetime.now(timezone.utc).isoformat()
-            obj["source_snapshot"] = f"history/{DATE}/manifest.json"
+            obj["source_snapshot"] = f"{snapshot_prefix}/manifest.json"
             obj["datasets"] = {
-                "stocks": f"history/{DATE}/stocks.json.gz",
-                "daily_market_data": f"history/{DATE}/daily_market_data.json.gz",
-                "technical_indicators": f"history/{DATE}/technical_indicators.json.gz"
+                "stocks": f"{snapshot_prefix}/stocks.json.gz",
+                "daily_market_data": f"{snapshot_prefix}/daily_market_data.json.gz",
+                "technical_indicators": f"{snapshot_prefix}/technical_indicators.json.gz"
             }
             obj["validation"]["latest_indicator_symbols"] = len(latest_indicator_symbols)
         target.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
