@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-12-24",
+  "snapshot_id": "2026-12-24-r20-a1",
+  "source": "NSE sec_bhavdata_full raw CSV; idempotent historical merge; PC V4 indicator formulas",
+  "uploaded_trade_dates": [
+    "2026-09-09",
+    "2026-09-10",
+    "2026-09-11",
+    "2026-09-15",
+    "2026-09-16",
+    "2026-09-17",
+    "2026-09-18",
+    "2026-09-21",
+    "2026-09-22",
+    "2026-09-23",
+    "2026-09-24",
+    "2026-09-25",
+    "2026-09-28",
+    "2026-09-29",
+    "2026-09-30"
+  ],
+  "raw_files": {
+    "bhavcopy-raw/manual/sec_bhavdata_full_09092026.csv": {
+      "sha256": "120371c9c79068404068434866b0a1ce6342833843a8b7ae92d5cc1ca98b7405",
+      "trade_date": "2026-09-09",
+      "rows": 2886
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_10092026.csv": {
+      "sha256": "95be7b5566893d96ab21dc66518ba3e482e7ec139924bfa646a08ac089368d27",
+      "trade_date": "2026-09-10",
+      "rows": 2883
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_11092026.csv": {
+      "sha256": "b87ff28f3b73d59eb3f29cdd3d5b8c42236865317cc5f9dc4772d0f8f23236b0",
+      "trade_date": "2026-09-11",
+      "rows": 2885
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_15092026.csv": {
+      "sha256": "6d1517bb90a7cc291ef118ed1a90a13762ddae612ea2a8ac09b9d3d9a0981354",
+      "trade_date": "2026-09-15",
+      "rows": 2893
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_16092026.csv": {
+      "sha256": "5a8b8df0a19b3155982598b7d22b054d453f6a8bed13941463860828099f7369",
+      "trade_date": "2026-09-16",
+      "rows": 2886
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_17092026.csv": {
+      "sha256": "e797ae9357d275555b0d18bf7e18e0a498c6ef11acd76f0c59b148bbe63424a5",
+      "trade_date": "2026-09-17",
+      "rows": 2888
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_18092026.csv": {
+      "sha256": "b01629d95bd5cb62e3c76bfb327a1cb03b5996f5186091d82470b0c8b21846ce",
+      "trade_date": "2026-09-18",
+      "rows": 2895
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_21092026.csv": {
+      "sha256": "8e21f796a3a72a87da10f1ce404bcdadd2258fe1e0529772f7505745bc076011",
+      "trade_date": "2026-09-21",
+      "rows": 2906
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_22092026.csv": {
+      "sha256": "bf0e2724f716ec7b30197677775fa9db6dc22fcaf2207b7889299975f9c26ce1",
+      "trade_date": "2026-09-22",
+      "rows": 2894
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_23092026.csv": {
+      "sha256": "ac220b4297df1a4fbf45fdaf15ac920d6cdb75f8e119a2609cdb5a36a950b641",
+      "trade_date": "2026-09-23",
+      "rows": 2901
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_24092026.csv": {
+      "sha256": "d0473a97ff31476e8afdc520cc4c01ad4673638bf45fc81086703d45705172cd",
+      "trade_date": "2026-09-24",
+      "rows": 2900
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_25092026.csv": {
+      "sha256": "002d5f0bfc3b4f18e88b10916a8753238cf460acc04b4296217766f4749facac",
+      "trade_date": "2026-09-25",
+      "rows": 2899
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_28092026.csv": {
+      "sha256": "e8c487d91661ed1618dd9f2b448dff05fc90343f1a107969bf03538598e21739",
+      "trade_date": "2026-09-28",
+      "rows": 2910
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_29092026.csv": {
+      "sha256": "07a370a380d0d99b56583451f4068a91bc9ddf9bc0bf936a5ae7524a087cdc36",
+      "trade_date": "2026-09-29",
+      "rows": 2902
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_30092026.csv": {
+      "sha256": "d7c50dbb8c51d6dec20cee52bb478887a5d3c95946fa27539e89b83476ce0d89",
+      "trade_date": "2026-09-30",
+      "rows": 2903
+    }
+  },
+  "exported_at_utc": "2026-12-26T17:15:00.735319+00:00",
+  "datasets": {
+    "stocks": {
+      "file": "stocks.json.gz",
+      "rows": 3035,
+      "content_encoding": "gzip"
+    },
+    "daily_market_data": {
+      "file": "daily_market_data.json.gz",
+      "rows": 255510,
+      "content_encoding": "gzip"
+    },
+    "technical_indicators": {
+      "file": "technical_indicators.json.gz",
+      "rows": 255510,
+      "content_encoding": "gzip",
+      "recalculated_all_dates": true
+    }
+  },
+  "validation": {
+    "complete": true,
+    "gzip_payload_decoded_and_schema_validated": true,
+    "validated_at_utc": "2026-12-26T17:15:02.483693+00:00",
+    "stocks_unique_symbols": 3035,
+    "latest_date_unique_symbols": 2814,
+    "daily_rows": 255510,
+    "technical_indicator_rows": 255510,
+    "note": "Automated GitHub Actions validation passed."
+  }
+}
