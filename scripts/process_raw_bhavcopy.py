@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Process committed NSE sec_bhavdata_full CSV files into an immutable, validated snapshot."""
-import csv, gzip, hashlib, io, json, os, re, sys
+import csv, gzip, hashlib, io, json, os, re, sys, zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
@@ -30,29 +30,29 @@ def dump_gz(path,obj):
 def num(s):
     return pd.to_numeric(s.astype(str).str.replace(",","",regex=False).str.strip().replace({"-":"","":"", "nan":""}),errors="coerce")
 
-def parse_raw(path):
-    df=pd.read_csv(path,dtype=str)
+def parse_raw(source, label):
+    df=pd.read_csv(io.BytesIO(source),dtype=str)
     df.columns=[str(c).strip().upper() for c in df.columns]
     missing=[c for c in REQ if c not in df.columns]
-    if missing: raise ValueError(f"{path}: missing columns {missing}")
+    if missing: raise ValueError(f"{label}: missing columns {missing}")
     df["SYMBOL"]=df["SYMBOL"].astype(str).str.strip().str.upper()
     df["SERIES"]=df["SERIES"].astype(str).str.strip().str.upper()
     dates=pd.to_datetime(df["DATE1"].astype(str).str.strip(),format="%d-%b-%Y",errors="coerce")
     if dates.isna().any(): dates=pd.to_datetime(df["DATE1"],dayfirst=True,errors="coerce")
-    if dates.isna().any(): raise ValueError(f"{path}: invalid DATE1")
+    if dates.isna().any(): raise ValueError(f"{label}: invalid DATE1")
     df["__date"]=dates.dt.strftime("%Y-%m-%d")
-    if df["__date"].nunique()!=1: raise ValueError(f"{path}: expected exactly one trading date")
+    if df["__date"].nunique()!=1: raise ValueError(f"{label}: expected exactly one trading date")
     d=df[df.SERIES=="EQ"].copy()
-    if d.empty: raise ValueError(f"{path}: no EQ rows")
+    if d.empty: raise ValueError(f"{label}: no EQ rows")
     mapping={"open_price":"OPEN_PRICE","high_price":"HIGH_PRICE","low_price":"LOW_PRICE","close_price":"CLOSE_PRICE","prev_close":"PREV_CLOSE","volume":"TTL_TRD_QNTY","delivery_qty":"DELIV_QTY","delivery_pct":"DELIV_PER"}
     for out,col in mapping.items(): d[out]=num(d[col])
     d["symbol"]=d["SYMBOL"]; d["trade_date"]=d["__date"]
-    if d.duplicated(["symbol","trade_date"]).any(): raise ValueError(f"{path}: duplicate symbol/date rows")
+    if d.duplicated(["symbol","trade_date"]).any(): raise ValueError(f"{label}: duplicate symbol/date rows")
     numeric=list(mapping)
-    if d[numeric].isna().any().any(): raise ValueError(f"{path}: missing/non-numeric required values")
+    if d[numeric].isna().any().any(): raise ValueError(f"{label}: missing/non-numeric required values")
     bad=(d.high_price < d[["open_price","close_price","low_price"]].max(axis=1)) | (d.low_price > d[["open_price","close_price"]].min(axis=1))
-    if bad.any(): raise ValueError(f"{path}: invalid OHLC rows={int(bad.sum())}")
-    if d.symbol.nunique()<600: raise ValueError(f"{path}: only {d.symbol.nunique()} EQ symbols; minimum is 600")
+    if bad.any(): raise ValueError(f"{label}: invalid OHLC rows={int(bad.sum())}")
+    if d.symbol.nunique()<600: raise ValueError(f"{label}: only {d.symbol.nunique()} EQ symbols; minimum is 600")
     date=d.trade_date.iloc[0]
     return [{"exchange":"NSE","symbol":r.symbol,"trade_date":date,"open_price":float(r.open_price),"high_price":float(r.high_price),"low_price":float(r.low_price),"close_price":float(r.close_price),"prev_close":float(r.prev_close),"volume":int(r.volume),"delivery_qty":int(r.delivery_qty),"delivery_pct":float(r.delivery_pct),"delivery_value":None,"source_series":"EQ"} for r in d.itertuples()],date
 
@@ -88,13 +88,29 @@ def main():
     ds=latest["datasets"]
     stocks=read_gz(ROOT/ds["stocks"])
     daily=read_gz(ROOT/ds["daily_market_data"])
-    raw_paths=sorted(p for p in RAW.rglob("*.csv") if p.is_file())
-    if not raw_paths: print("No raw CSV files found; nothing to do"); return
-    incoming=[]; seen_files={}
+    raw_paths=sorted(p for p in RAW.rglob("*") if p.is_file() and p.suffix.lower() in (".csv",".zip"))
+    if not raw_paths: print("No raw CSV/ZIP files found; nothing to do"); return
+    raw_sources=[]
     for p in raw_paths:
-        digest=hashlib.sha256(p.read_bytes()).hexdigest()
-        rows,dt=parse_raw(p)
-        incoming.extend(rows); seen_files[str(p).replace("\\","/")]= {"sha256":digest,"trade_date":dt,"rows":len(rows)}
+        blob=p.read_bytes()
+        if p.suffix.lower()==".csv":
+            raw_sources.append((str(p).replace("\\\\","/"),blob))
+        else:
+            try:
+                with zipfile.ZipFile(io.BytesIO(blob)) as zf:
+                    for info in sorted(zf.infolist(),key=lambda x:x.filename.lower()):
+                        if info.is_dir() or not info.filename.lower().endswith(".csv"): continue
+                        if info.filename.startswith("__MACOSX/") or "/__MACOSX/" in info.filename: continue
+                        if info.file_size > 100*1024*1024: raise ValueError(f"{p}:{info.filename}: CSV exceeds 100 MB safety limit")
+                        raw_sources.append((f"{str(p).replace(chr(92),'/')}!/{info.filename}",zf.read(info)))
+            except zipfile.BadZipFile as exc:
+                raise ValueError(f"{p}: invalid ZIP archive: {exc}") from exc
+    if not raw_sources: raise ValueError("No CSV files found in raw CSV/ZIP uploads")
+    incoming=[]; seen_files={}
+    for label,blob in raw_sources:
+        digest=hashlib.sha256(blob).hexdigest()
+        rows,dt=parse_raw(blob,label)
+        incoming.extend(rows); seen_files[label]={"sha256":digest,"trade_date":dt,"rows":len(rows)}
     inc=pd.DataFrame(incoming)
     if inc.duplicated(["symbol","trade_date"]).any():
         dups=inc[inc.duplicated(["symbol","trade_date"],keep=False)][["symbol","trade_date"]].head(10).to_dict("records")
@@ -113,6 +129,20 @@ def main():
     latest_syms={r["symbol"] for r in latest_rows}
     latest_inds={r["symbol"] for r in inds if r["trade_date"]==latest_date and any(r.get(k) is not None for k in ("rsi_14","sma_20","sma_50","sma_200","ema_9","ema_21","macd","adx_14"))}
     if len(latest_syms)<600 or len(latest_inds)<600: raise ValueError(f"Latest date {latest_date}: symbols={len(latest_syms)}, indicator symbols={len(latest_inds)}; refusing promotion")
+    # Full scanner-schema and key consistency checks across the retained history.
+    daily_keys=[(str(r.get("symbol","")).upper(),str(r.get("trade_date",""))[:10]) for r in daily]
+    if any(not sym or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",dt) for sym,dt in daily_keys):
+        raise ValueError("Daily history contains blank symbols or invalid trade dates")
+    if len(daily_keys)!=len(set(daily_keys)): raise ValueError("Merged daily history contains duplicate symbol/trade_date keys")
+    required=("open_price","high_price","low_price","close_price","prev_close","volume","delivery_qty","delivery_pct")
+    for row in daily:
+        if any(row.get(k) is None for k in required): raise ValueError(f"Daily row missing required scanner fields: {row.get('symbol')} {row.get('trade_date')}")
+        o,h,l,c=(float(row[k]) for k in ("open_price","high_price","low_price","close_price"))
+        if h < max(o,l,c) or l > min(o,c): raise ValueError(f"Invalid OHLC: {row.get('symbol')} {row.get('trade_date')}")
+    indicator_keys=[(str(r.get("symbol","")).upper(),str(r.get("trade_date",""))[:10]) for r in inds]
+    if len(indicator_keys)!=len(set(indicator_keys)): raise ValueError("Technical indicators contain duplicate symbol/trade_date keys")
+    if set(indicator_keys)!=set(daily_keys): raise ValueError("Technical indicator keys do not exactly match daily history keys")
+
     run=os.environ.get("GITHUB_RUN_NUMBER","manual"); attempt=os.environ.get("GITHUB_RUN_ATTEMPT","1")
     folder=f"history/{latest_date}-r{run}-a{attempt}"
     out=ROOT/folder
@@ -123,7 +153,7 @@ def main():
         got=read_gz(out/name)
         if len(got)!=expected: raise ValueError(f"Round-trip row count mismatch for {name}")
     now=datetime.now(timezone.utc).isoformat()
-    manifest={"schema_version":1,"snapshot_date":latest_date,"snapshot_id":folder.split("/")[-1],"source":"NSE sec_bhavdata_full raw CSV; idempotent historical merge; PC V4 indicator formulas","uploaded_trade_dates":sorted({x["trade_date"] for x in incoming}),"raw_files":seen_files,"exported_at_utc":now,"datasets":{"stocks":{"file":"stocks.json.gz","rows":len(stocks),"content_encoding":"gzip"},"daily_market_data":{"file":"daily_market_data.json.gz","rows":len(daily),"content_encoding":"gzip"},"technical_indicators":{"file":"technical_indicators.json.gz","rows":len(inds),"content_encoding":"gzip","recalculated_all_dates":True}},"validation":{"complete":True,"gzip_payload_decoded_and_schema_validated":True,"stocks_unique_symbols":len(smap),"latest_date_unique_symbols":len(latest_syms),"latest_indicator_symbols":len(latest_inds),"daily_rows":len(daily),"technical_indicator_rows":len(inds),"validated_at_utc":now,"note":"All candidate payloads round-trip validated before latest pointer promotion."}}
+    manifest={"schema_version":1,"snapshot_date":latest_date,"snapshot_id":folder.split("/")[-1],"source":"NSE sec_bhavdata_full raw CSV; idempotent historical merge; PC V4 indicator formulas","uploaded_trade_dates":sorted({x["trade_date"] for x in incoming}),"raw_files":seen_files,"exported_at_utc":now,"datasets":{"stocks":{"file":"stocks.json.gz","rows":len(stocks),"content_encoding":"gzip"},"daily_market_data":{"file":"daily_market_data.json.gz","rows":len(daily),"content_encoding":"gzip"},"technical_indicators":{"file":"technical_indicators.json.gz","rows":len(inds),"content_encoding":"gzip","recalculated_all_dates":True}},"validation":{"complete":True,"gzip_payload_decoded_and_schema_validated":True,"daily_unique_symbol_date_keys":len(set(daily_keys)),"indicator_keys_match_daily":True,"ohlc_and_required_fields_validated":True,"stocks_unique_symbols":len(smap),"latest_date_unique_symbols":len(latest_syms),"latest_indicator_symbols":len(latest_inds),"daily_rows":len(daily),"technical_indicator_rows":len(inds),"validated_at_utc":now,"note":"All candidate payloads round-trip validated before latest pointer promotion."}}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
     candidate={"schema_version":1,"status":"validated","latest_data_date":latest_date,"published_at_utc":now,"source_snapshot":f"{folder}/manifest.json","datasets":{"stocks":f"{folder}/stocks.json.gz","daily_market_data":f"{folder}/daily_market_data.json.gz","technical_indicators":f"{folder}/technical_indicators.json.gz"},"validation":manifest["validation"]}
     LATEST.parent.mkdir(parents=True,exist_ok=True); LATEST.write_text(json.dumps(candidate,indent=2)+"\n")
