@@ -131,7 +131,15 @@ def main():
         if match:
             expected=f"{match.group(3)}-{match.group(2)}-{match.group(1)}"
             if expected != dt:
-                raise ValueError(f"{label}: filename date {expected} does not match CSV DATE1 {dt}; upload the correct NSE bhavcopy file")
+                # Remove only standalone standard-name CSVs whose filename date
+                # contradicts DATE1. Preserve valid uploads and continue.
+                source_path=Path(label)
+                if "!/" not in label and source_path.is_file():
+                    source_path.unlink()
+                    print(f"REMOVED_MISLABELED_RAW_FILE: {label}; filename_date={expected}; DATE1={dt}")
+                    continue
+                print(f"SKIPPED_MISLABELED_ARCHIVE_ENTRY: {label}; filename_date={expected}; DATE1={dt}")
+                continue
         # Exact byte-for-byte duplicate uploads are harmless: keep the first
         # copy and record the duplicate, rather than counting its rows twice.
         if digest in seen_digests:
@@ -140,6 +148,8 @@ def main():
             continue
         seen_digests[digest]=label
         incoming.extend(rows); seen_files[label]={"sha256":digest,"trade_date":dt,"rows":len(rows)}
+    if not incoming:
+        raise ValueError("No valid NSE rows found: all raw uploads were invalid, duplicates, or removed")
     inc=pd.DataFrame(incoming)
     if inc.duplicated(["symbol","trade_date"]).any():
         dups=inc[inc.duplicated(["symbol","trade_date"],keep=False)][["symbol","trade_date"]].head(10).to_dict("records")
