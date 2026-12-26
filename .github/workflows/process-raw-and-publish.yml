@@ -1,11 +1,15 @@
 name: Process NSE raw uploads and publish validated snapshot
 
 on:
+  pull_request:
+    paths:
+      - "bhavcopy-raw/**"
+      - "scripts/process_raw_bhavcopy.py"
+      - ".github/workflows/process-raw-and-publish.yml"
   push:
     branches: [main]
     paths:
-      - "bhavcopy-raw/**/*.csv"
-      - "bhavcopy-raw/*.csv"
+      - "bhavcopy-raw/**"
       - ".github/workflows/process-raw-and-publish.yml"
       - "scripts/process_raw_bhavcopy.py"
   workflow_dispatch:
@@ -22,9 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout latest repository state
+      - name: Checkout PR branch or latest main
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
           fetch-depth: 1
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -35,6 +40,7 @@ jobs:
       - name: Merge raw uploads, recalculate indicators and validate candidate
         run: python scripts/process_raw_bhavcopy.py
       - name: Commit immutable snapshot and promote latest manifest
+        if: github.event_name != 'pull_request'
         run: |
           if git diff --quiet; then
             echo "No candidate changes."
