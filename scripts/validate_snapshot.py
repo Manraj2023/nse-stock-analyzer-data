@@ -24,7 +24,7 @@ else:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 if not DATE_RE.match(DATE) or manifest.get("snapshot_date") != DATE:
     raise SystemExit("FAIL: snapshot_date does not match manifest or is invalid")
-snapshot_prefix = str(base.relative_to(ROOT)).replace("\\\\","/")
+snapshot_prefix = str(base.relative_to(ROOT)).replace("\\","/")
 
 def decode_gzip(path):
     if not path.exists():
