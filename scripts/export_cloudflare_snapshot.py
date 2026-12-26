@@ -159,21 +159,6 @@ manifest = {
                    "note": "Candidate only; GitHub Actions validates before latest manifest promotion."}
 }
 (base / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-latest_candidate = {
-    "schema_version": 1,
-    "status": "validation_pending",
-    "latest_data_date": snapshot_date,
-    "published_at_utc": now,
-    "source_snapshot": f"history/{snapshot_date}/manifest.json",
-    "datasets": {
-        "stocks": f"history/{snapshot_date}/stocks.json.gz",
-        "daily_market_data": f"history/{snapshot_date}/daily_market_data.json.gz",
-        "technical_indicators": f"history/{snapshot_date}/technical_indicators.json.gz",
-    },
-    "validation": {"complete": False, "gzip_payload_decoded_and_schema_validated": False,
-                   "note": "Do not consume until the validation job passes."}
-}
-latest_path.write_text(json.dumps(latest_candidate, indent=2) + "\n", encoding="utf-8")
 print(json.dumps({"status": "candidate_ready", "snapshot_date": snapshot_date,
                   "new_daily_rows": len(daily_new), "new_daily_symbols": len(latest_symbols),
                   "new_indicator_rows": len(indicators_new), "new_indicator_symbols": len(latest_indicator_symbols),
