@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "status": "candidate",
+  "status": "validated",
   "latest_data_date": "2026-12-24",
-  "published_at_utc": "2026-12-26T08:42:07.993345+00:00",
+  "published_at_utc": "2026-12-26T08:42:40.408245+00:00",
   "source_snapshot": "history/2026-12-24/manifest.json",
   "datasets": {
     "stocks": "history/2026-12-24/stocks.json.gz",
@@ -10,7 +10,14 @@
     "technical_indicators": "history/2026-12-24/technical_indicators.json.gz"
   },
   "validation": {
-    "complete": false,
-    "note": "GitHub Actions must validate before Scanner can consume this snapshot."
+    "complete": true,
+    "gzip_payload_decoded_and_schema_validated": true,
+    "validated_at_utc": "2026-12-26T08:42:40.408216+00:00",
+    "stocks_unique_symbols": 2956,
+    "latest_date_unique_symbols": 2814,
+    "daily_rows": 181688,
+    "technical_indicator_rows": 181688,
+    "note": "Automated GitHub Actions validation passed.",
+    "latest_indicator_symbols": 2814
   }
 }
