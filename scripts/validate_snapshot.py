@@ -115,7 +115,10 @@ for row in daily:
     volume = getv(row, ("volume","total_traded_qty","quantity"))
     delivery_qty = getv(row, ("delivery_qty","deliverable_qty"))
     delivery_pct = getv(row, ("delivery_pct","delivery_percentage"))
-    if symbol and (close is None or volume is None or delivery_qty is None or delivery_pct is None):
+    delivery_missing = (delivery_qty is None, delivery_pct is None)
+    # Delivery may be unavailable in valid NSE BE-series rows, but both
+    # delivery fields must be missing together; never accept a partial pair.
+    if symbol and (close is None or volume is None or delivery_missing[0] != delivery_missing[1]):
         bad.append(symbol)
 if bad:
     raise ValueError(f"{len(bad)} rows for {DATE} have missing OHLCV/delivery fields; examples: {bad[:10]}")
