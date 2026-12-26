@@ -4,7 +4,7 @@ import gzip, json, os, re, sys
 from pathlib import Path
 
 ROOT = Path(".")
-DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 pointer_path = ROOT / "latest" / "manifest.json"
 pointer = json.loads(pointer_path.read_text(encoding="utf-8")) if pointer_path.exists() else {}
 snapshot_rel = pointer.get("source_snapshot", "")
