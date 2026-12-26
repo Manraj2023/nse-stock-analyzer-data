@@ -1,22 +1,16 @@
 {
   "schema_version": 1,
-  "status": "validated",
-  "latest_data_date": "2026-12-23",
-  "published_at_utc": "2026-12-24T01:24:33.773835+00:00",
-  "source_snapshot": "history/2026-12-23/manifest.json",
+  "status": "candidate",
+  "latest_data_date": "2026-12-24",
+  "published_at_utc": "2026-12-26T08:14:25.541334+00:00",
+  "source_snapshot": "history/2026-12-24/manifest.json",
   "datasets": {
-    "stocks": "history/2026-12-23/stocks.json.gz",
-    "daily_market_data": "history/2026-12-23/daily_market_data.json.gz",
-    "technical_indicators": "history/2026-12-23/technical_indicators.json.gz"
+    "stocks": "history/2026-12-24/stocks.json.gz",
+    "daily_market_data": "history/2026-12-24/daily_market_data.json.gz",
+    "technical_indicators": "history/2026-12-24/technical_indicators.json.gz"
   },
   "validation": {
-    "complete": true,
-    "gzip_payload_decoded_and_schema_validated": true,
-    "validated_at_utc": "2026-12-24T01:24:34.499342+00:00",
-    "stocks_unique_symbols": 1148,
-    "latest_date_unique_symbols": 600,
-    "daily_rows": 136947,
-    "technical_indicator_rows": 7136,
-    "note": "Automated GitHub Actions validation passed."
+    "complete": false,
+    "note": "GitHub Actions must validate before Scanner can consume this snapshot."
   }
 }
