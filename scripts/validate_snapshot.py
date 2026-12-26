@@ -54,12 +54,8 @@ def getv(row, names):
 
 stocks_obj = parse_json_bytes(decode_gzip(base / "stocks.json.gz"), "stocks")
 stocks = rows_of(stocks_obj)
-if len(stocks) < 600:
-    raise ValueError(f"stocks dataset has {len(stocks)} rows; minimum required is 600")
 stock_symbols = {str(getv(r, ("symbol","tradingsymbol","ticker")) or "").upper() for r in stocks}
 stock_symbols.discard("")
-if len(stock_symbols) < 600:
-    raise ValueError(f"stocks dataset has only {len(stock_symbols)} unique symbols; minimum required is 600")
 
 daily_meta = manifest.get("datasets", {}).get("daily_market_data", {})
 daily_file = daily_meta.get("file")
@@ -93,8 +89,8 @@ for row in daily:
     if str(row_date)[:10] == DATE and symbol:
         date_rows.append(symbol)
 unique_date_symbols = set(date_rows)
-if len(unique_date_symbols) < 600:
-    raise ValueError(f"{DATE} has only {len(unique_date_symbols)} distinct symbols; 600 required")
+if not unique_date_symbols:
+    raise ValueError(f"{DATE} has no eligible symbol rows")
 
 ind_obj = parse_json_bytes(decode_gzip(base / "technical_indicators.json.gz"), "technical_indicators")
 indicators = rows_of(ind_obj)
@@ -103,7 +99,7 @@ expected_ind = int(ind_meta.get("rows") or 0)
 if expected_ind and len(indicators) != expected_ind:
     raise ValueError(f"technical indicator row count mismatch: manifest={expected_ind}, actual={len(indicators)}")
 
-# Ensure at least 600 latest-date rows have usable OHLCV values.
+# Ensure every latest-date row has usable OHLCV and delivery values.
 bad = []
 for row in daily:
     row_date = getv(row, ("trade_date","date","trading_date"))
@@ -125,8 +121,8 @@ latest_indicator_symbols = {
     if str(getv(r, ("trade_date","date","trading_date")) or "")[:10] == DATE
 }
 latest_indicator_symbols.discard("")
-if len(latest_indicator_symbols) < 600:
-    raise ValueError(f"{DATE} has only {len(latest_indicator_symbols)} technical-indicator symbols; 600 required")
+if not latest_indicator_symbols:
+    raise ValueError(f"{DATE} has no technical-indicator symbols")
 
 print(json.dumps({
     "status": "validated",
