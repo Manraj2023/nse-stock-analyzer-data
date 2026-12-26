@@ -48,13 +48,26 @@ def parse_raw(source, label):
     for out,col in mapping.items(): d[out]=num(d[col])
     d["symbol"]=d["SYMBOL"]; d["trade_date"]=d["__date"]
     if d.duplicated(["symbol","trade_date"]).any(): raise ValueError(f"{label}: duplicate symbol/date rows")
-    numeric=list(mapping)
-    if d[numeric].isna().any().any(): raise ValueError(f"{label}: missing/non-numeric required values")
+    # Delivery data can be unavailable in NSE source rows. Accept it only when
+    # BOTH fields are unavailable; never coerce a missing delivery value to zero.
+    delivery_missing=d[["delivery_qty","delivery_pct"]].isna()
+    both_delivery_missing=delivery_missing.all(axis=1)
+    one_delivery_missing=delivery_missing.any(axis=1) & ~both_delivery_missing
+    if one_delivery_missing.any():
+        raise ValueError(f"{label}: only one of DELIV_QTY/DELIV_PER is missing in {int(one_delivery_missing.sum())} EQ rows")
+    required_numeric=[k for k in mapping if k not in ("delivery_qty","delivery_pct")]
+    if d[required_numeric].isna().any().any():
+        bad_fields=d[required_numeric].columns[d[required_numeric].isna().any()].tolist()
+        raise ValueError(f"{label}: missing/non-numeric required values in {bad_fields}")
     bad=(d.high_price < d[["open_price","close_price","low_price"]].max(axis=1)) | (d.low_price > d[["open_price","close_price"]].min(axis=1))
     if bad.any(): raise ValueError(f"{label}: invalid OHLC rows={int(bad.sum())}")
     if d.symbol.nunique()<600: raise ValueError(f"{label}: only {d.symbol.nunique()} EQ symbols; minimum is 600")
     date=d.trade_date.iloc[0]
-    return [{"exchange":"NSE","symbol":r.symbol,"trade_date":date,"open_price":float(r.open_price),"high_price":float(r.high_price),"low_price":float(r.low_price),"close_price":float(r.close_price),"prev_close":float(r.prev_close),"volume":int(r.volume),"delivery_qty":int(r.delivery_qty),"delivery_pct":float(r.delivery_pct),"delivery_value":None,"source_series":"EQ"} for r in d.itertuples()],date
+    result=[]
+    for r in d.itertuples():
+        delivery_missing_row=pd.isna(r.delivery_qty) and pd.isna(r.delivery_pct)
+        result.append({"exchange":"NSE","symbol":r.symbol,"trade_date":date,"open_price":float(r.open_price),"high_price":float(r.high_price),"low_price":float(r.low_price),"close_price":float(r.close_price),"prev_close":float(r.prev_close),"volume":int(r.volume),"delivery_qty":None if delivery_missing_row else int(r.delivery_qty),"delivery_pct":None if delivery_missing_row else float(r.delivery_pct),"delivery_value":None,"source_series":"EQ"})
+    return result,date
 
 def indicators(daily):
     out=[]
