@@ -50,6 +50,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add history/ latest/manifest.json
+          git add -A bhavcopy-raw/ history/ latest/manifest.json
           git commit -m "Publish validated NSE snapshot from raw bhavcopy"
           git push
