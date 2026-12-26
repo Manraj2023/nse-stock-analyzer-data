@@ -42,8 +42,8 @@ def parse_raw(source, label):
     if dates.isna().any(): raise ValueError(f"{label}: invalid DATE1")
     df["__date"]=dates.dt.strftime("%Y-%m-%d")
     if df["__date"].nunique()!=1: raise ValueError(f"{label}: expected exactly one trading date")
-    d=df[df.SERIES=="EQ"].copy()
-    if d.empty: raise ValueError(f"{label}: no EQ rows")
+    d=df[df.SERIES.isin(["EQ","BE"])].copy()
+    if d.empty: raise ValueError(f"{label}: no EQ/BE rows")
     mapping={"open_price":"OPEN_PRICE","high_price":"HIGH_PRICE","low_price":"LOW_PRICE","close_price":"CLOSE_PRICE","prev_close":"PREV_CLOSE","volume":"TTL_TRD_QNTY","delivery_qty":"DELIV_QTY","delivery_pct":"DELIV_PER"}
     for out,col in mapping.items(): d[out]=num(d[col])
     d["symbol"]=d["SYMBOL"]; d["trade_date"]=d["__date"]
@@ -61,12 +61,12 @@ def parse_raw(source, label):
         raise ValueError(f"{label}: missing/non-numeric required values in {bad_fields}")
     bad=(d.high_price < d[["open_price","close_price","low_price"]].max(axis=1)) | (d.low_price > d[["open_price","close_price"]].min(axis=1))
     if bad.any(): raise ValueError(f"{label}: invalid OHLC rows={int(bad.sum())}")
-    if d.symbol.nunique()<600: raise ValueError(f"{label}: only {d.symbol.nunique()} EQ symbols; minimum is 600")
+    if d.symbol.nunique()<600: raise ValueError(f"{label}: only {d.symbol.nunique()} EQ/BE symbols; minimum is 600")
     date=d.trade_date.iloc[0]
     result=[]
     for r in d.itertuples():
         delivery_missing_row=pd.isna(r.delivery_qty) and pd.isna(r.delivery_pct)
-        result.append({"exchange":"NSE","symbol":r.symbol,"trade_date":date,"open_price":float(r.open_price),"high_price":float(r.high_price),"low_price":float(r.low_price),"close_price":float(r.close_price),"prev_close":float(r.prev_close),"volume":int(r.volume),"delivery_qty":None if delivery_missing_row else int(r.delivery_qty),"delivery_pct":None if delivery_missing_row else float(r.delivery_pct),"delivery_value":None,"source_series":"EQ"})
+        result.append({"exchange":"NSE","symbol":r.symbol,"trade_date":date,"open_price":float(r.open_price),"high_price":float(r.high_price),"low_price":float(r.low_price),"close_price":float(r.close_price),"prev_close":float(r.prev_close),"volume":int(r.volume),"delivery_qty":None if delivery_missing_row else int(r.delivery_qty),"delivery_pct":None if delivery_missing_row else float(r.delivery_pct),"delivery_value":None,"source_series":str(r.SERIES)})
     return result,date
 
 def indicators(daily):
