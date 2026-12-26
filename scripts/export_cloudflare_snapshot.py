@@ -9,47 +9,48 @@ OUT = pathlib.Path(".")
 TABLES = ("stocks", "daily_market_data", "technical_indicators")
 PAGE_SIZE = 1000
 
-def fetch_page(table, offset):
-    query = urllib.parse.urlencode({"table": table, "offset": offset, "limit": PAGE_SIZE})
+def fetch_page(table, cursor):
+    query = urllib.parse.urlencode({"table": table, "cursor": cursor, "limit": PAGE_SIZE})
     req = urllib.request.Request(
         f"{BASE}/api/admin/export-backup?{query}",
         headers={
             "Authorization": f"Bearer {TOKEN}",
             "Accept": "application/json",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-            "Accept-Language": "en-US,en;q=0.9",
+            "User-Agent": "Mozilla/5.0 (compatible; NSE-Analyzer-Daily-Publisher/2.0)",
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=90) as response:
+        with urllib.request.urlopen(req, timeout=120) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", "replace")[:500]
-        raise RuntimeError(f"Worker export failed for {table} offset {offset}: HTTP {exc.code}: {body}") from exc
+        raise RuntimeError(f"Worker export failed for {table} cursor {cursor}: HTTP {exc.code}: {body}") from exc
     if not payload.get("ok") or payload.get("table") != table:
-        raise RuntimeError(f"Unexpected Worker export response for {table} offset {offset}")
+        raise RuntimeError(f"Unexpected Worker export response for {table} cursor {cursor}")
     return payload
 
 def export_table(table):
-    rows, offset, expected_total = [], 0, None
+    rows, cursor = [], 0
     while True:
-        page = fetch_page(table, offset)
-        if expected_total is None:
-            expected_total = int(page.get("total") or 0)
-        elif int(page.get("total") or 0) != expected_total:
-            raise RuntimeError(f"{table} changed during export (total count changed); retry the export")
+        page = fetch_page(table, cursor)
         batch = page.get("rows")
         if not isinstance(batch, list):
-            raise RuntimeError(f"{table} page {offset} has no rows array")
+            raise RuntimeError(f"{table} cursor {cursor} has no rows array")
+        next_cursor = page.get("nextCursor")
+        for row in batch:
+            if not isinstance(row, dict) or "_export_rowid" not in row:
+                raise RuntimeError(f"{table} cursor {cursor} is missing its export cursor")
+            row.pop("_export_rowid", None)
         rows.extend(batch)
-        next_offset = page.get("nextOffset")
-        if next_offset is None:
+        if len(batch) < PAGE_SIZE:
+            if next_cursor is not None:
+                raise RuntimeError(f"{table} final page unexpectedly has a next cursor")
             break
-        if int(next_offset) <= offset or int(next_offset) != offset + len(batch):
-            raise RuntimeError(f"{table} pagination did not advance safely")
-        offset = int(next_offset)
-    if len(rows) != expected_total:
-        raise RuntimeError(f"{table} export incomplete: expected {expected_total}, received {len(rows)}")
+        if next_cursor is None or int(next_cursor) <= cursor:
+            raise RuntimeError(f"{table} keyset pagination did not advance safely")
+        cursor = int(next_cursor)
+    if not rows:
+        raise RuntimeError(f"{table} export is empty; refusing to publish")
     return rows
 
 def write_gzip(path, obj):
