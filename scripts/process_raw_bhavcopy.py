@@ -134,10 +134,17 @@ def main():
     if any(not sym or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",dt) for sym,dt in daily_keys):
         raise ValueError("Daily history contains blank symbols or invalid trade dates")
     if len(daily_keys)!=len(set(daily_keys)): raise ValueError("Merged daily history contains duplicate symbol/trade_date keys")
-    required=("open_price","high_price","low_price","close_price","prev_close","volume","delivery_qty","delivery_pct")
+    required=("open_price","high_price","low_price","close_price","prev_close","volume")
+    legacy_delivery_unavailable=0
     for row in daily:
         missing=[k for k in required if row.get(k) is None]
         if missing: raise ValueError(f"Daily row missing required scanner fields: {row.get('symbol')} {row.get('trade_date')}: {missing}")
+        delivery_missing=[k for k in ("delivery_qty","delivery_pct") if row.get(k) is None]
+        if len(delivery_missing)==2:
+            # Preserve legacy source gaps as null; never fabricate zero delivery.
+            legacy_delivery_unavailable+=1
+        elif delivery_missing:
+            raise ValueError(f"Incomplete delivery fields: {row.get('symbol')} {row.get('trade_date')}: {delivery_missing}")
         o,h,l,c=(float(row[k]) for k in ("open_price","high_price","low_price","close_price"))
         if h < max(o,l,c) or l > min(o,c): raise ValueError(f"Invalid OHLC: {row.get('symbol')} {row.get('trade_date')}")
     indicator_keys=[(str(r.get("symbol","")).upper(),str(r.get("trade_date",""))[:10]) for r in inds]
@@ -154,7 +161,7 @@ def main():
         got=read_gz(out/name)
         if len(got)!=expected: raise ValueError(f"Round-trip row count mismatch for {name}")
     now=datetime.now(timezone.utc).isoformat()
-    manifest={"schema_version":1,"snapshot_date":latest_date,"snapshot_id":folder.split("/")[-1],"source":"NSE sec_bhavdata_full raw CSV; idempotent historical merge; PC V4 indicator formulas","uploaded_trade_dates":sorted({x["trade_date"] for x in incoming}),"raw_files":seen_files,"exported_at_utc":now,"datasets":{"stocks":{"file":"stocks.json.gz","rows":len(stocks),"content_encoding":"gzip"},"daily_market_data":{"file":"daily_market_data.json.gz","rows":len(daily),"content_encoding":"gzip"},"technical_indicators":{"file":"technical_indicators.json.gz","rows":len(inds),"content_encoding":"gzip","recalculated_all_dates":True}},"validation":{"complete":True,"gzip_payload_decoded_and_schema_validated":True,"daily_unique_symbol_date_keys":len(set(daily_keys)),"indicator_keys_match_daily":True,"ohlc_and_required_fields_validated":True,"stocks_unique_symbols":len(smap),"latest_date_unique_symbols":len(latest_syms),"latest_indicator_symbols":len(latest_inds),"daily_rows":len(daily),"technical_indicator_rows":len(inds),"validated_at_utc":now,"note":"All candidate payloads round-trip validated before latest pointer promotion."}}
+    manifest={"schema_version":1,"snapshot_date":latest_date,"snapshot_id":folder.split("/")[-1],"source":"NSE sec_bhavdata_full raw CSV; idempotent historical merge; PC V4 indicator formulas","uploaded_trade_dates":sorted({x["trade_date"] for x in incoming}),"raw_files":seen_files,"exported_at_utc":now,"datasets":{"stocks":{"file":"stocks.json.gz","rows":len(stocks),"content_encoding":"gzip"},"daily_market_data":{"file":"daily_market_data.json.gz","rows":len(daily),"content_encoding":"gzip"},"technical_indicators":{"file":"technical_indicators.json.gz","rows":len(inds),"content_encoding":"gzip","recalculated_all_dates":True}},"validation":{"complete":True,"gzip_payload_decoded_and_schema_validated":True,"daily_unique_symbol_date_keys":len(set(daily_keys)),"indicator_keys_match_daily":True,"ohlc_and_required_fields_validated":True,"legacy_rows_with_unavailable_delivery_data":legacy_delivery_unavailable,"stocks_unique_symbols":len(smap),"latest_date_unique_symbols":len(latest_syms),"latest_indicator_symbols":len(latest_inds),"daily_rows":len(daily),"technical_indicator_rows":len(inds),"validated_at_utc":now,"note":"All candidate payloads round-trip validated before latest pointer promotion. Historical rows with both delivery fields unavailable remain null; no delivery values are fabricated."}}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
     candidate={"schema_version":1,"status":"validated","latest_data_date":latest_date,"published_at_utc":now,"source_snapshot":f"{folder}/manifest.json","datasets":{"stocks":f"{folder}/stocks.json.gz","daily_market_data":f"{folder}/daily_market_data.json.gz","technical_indicators":f"{folder}/technical_indicators.json.gz"},"validation":manifest["validation"]}
     LATEST.parent.mkdir(parents=True,exist_ok=True); LATEST.write_text(json.dumps(candidate,indent=2)+"\n")
