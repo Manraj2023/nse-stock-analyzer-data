@@ -119,10 +119,26 @@ def main():
             except zipfile.BadZipFile as exc:
                 raise ValueError(f"{p}: invalid ZIP archive: {exc}") from exc
     if not raw_sources: raise ValueError("No CSV files found in raw CSV/ZIP uploads")
-    incoming=[]; seen_files={}
+    incoming=[]; seen_files={}; seen_digests={}
     for label,blob in raw_sources:
         digest=hashlib.sha256(blob).hexdigest()
         rows,dt=parse_raw(blob,label)
+        # If a standard NSE bhavcopy filename encodes a date, it must agree
+        # with DATE1 inside the CSV. This prevents a wrongly renamed file
+        # from silently masquerading as another trading day.
+        base=Path(label.split("!/",1)[0]).name
+        match=re.fullmatch(r"sec_bhavdata_full_(\\d{2})(\\d{2})(\\d{4})\\.csv",base,re.IGNORECASE)
+        if match:
+            expected=f"{match.group(3)}-{match.group(2)}-{match.group(1)}"
+            if expected != dt:
+                raise ValueError(f"{label}: filename date {expected} does not match CSV DATE1 {dt}; upload the correct NSE bhavcopy file")
+        # Exact byte-for-byte duplicate uploads are harmless: keep the first
+        # copy and record the duplicate, rather than counting its rows twice.
+        if digest in seen_digests:
+            seen_files[label]={"sha256":digest,"trade_date":dt,"rows":0,"duplicate_of":seen_digests[digest]}
+            print(f"Skipping byte-identical duplicate raw file: {label} (same content as {seen_digests[digest]})")
+            continue
+        seen_digests[digest]=label
         incoming.extend(rows); seen_files[label]={"sha256":digest,"trade_date":dt,"rows":len(rows)}
     inc=pd.DataFrame(incoming)
     if inc.duplicated(["symbol","trade_date"]).any():
