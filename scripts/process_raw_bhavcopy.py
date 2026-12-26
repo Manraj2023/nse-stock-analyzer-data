@@ -94,7 +94,7 @@ def main():
     for p in raw_paths:
         blob=p.read_bytes()
         if p.suffix.lower()==".csv":
-            raw_sources.append((str(p).replace("\\\\","/"),blob))
+            raw_sources.append((str(p).replace("\\","/"),blob))
         else:
             try:
                 with zipfile.ZipFile(io.BytesIO(blob)) as zf:
@@ -131,7 +131,7 @@ def main():
     if len(latest_syms)<600 or len(latest_inds)<600: raise ValueError(f"Latest date {latest_date}: symbols={len(latest_syms)}, indicator symbols={len(latest_inds)}; refusing promotion")
     # Full scanner-schema and key consistency checks across the retained history.
     daily_keys=[(str(r.get("symbol","")).upper(),str(r.get("trade_date",""))[:10]) for r in daily]
-    if any(not sym or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",dt) for sym,dt in daily_keys):
+    if any(not sym or not re.fullmatch(r"\d{4}-\\d{2}-\\d{2}",dt) for sym,dt in daily_keys):
         raise ValueError("Daily history contains blank symbols or invalid trade dates")
     if len(daily_keys)!=len(set(daily_keys)): raise ValueError("Merged daily history contains duplicate symbol/trade_date keys")
     required=("open_price","high_price","low_price","close_price","prev_close","volume","delivery_qty","delivery_pct")
