@@ -119,7 +119,7 @@
   "validation": {
     "complete": true,
     "gzip_payload_decoded_and_schema_validated": true,
-    "validated_at_utc": "2026-12-26T17:15:02.483693+00:00",
+    "validated_at_utc": "2026-12-27T01:32:28.190713+00:00",
     "stocks_unique_symbols": 3035,
     "latest_date_unique_symbols": 2814,
     "daily_rows": 255510,
