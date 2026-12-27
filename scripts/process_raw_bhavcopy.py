@@ -119,35 +119,43 @@ def main():
             except zipfile.BadZipFile as exc:
                 raise ValueError(f"{p}: invalid ZIP archive: {exc}") from exc
     if not raw_sources: raise ValueError("No CSV files found in raw CSV/ZIP uploads")
-    incoming=[]; seen_files={}; seen_digests={}
+    incoming=[]; seen_files={}; seen_digests={}; filename_date_mismatches=[]
+    def canonical_rows(items):
+        fields=("symbol","trade_date","open_price","high_price","low_price","close_price","prev_close","volume","delivery_qty","delivery_pct","source_series")
+        return sorted(tuple(item.get(k) for k in fields) for item in items)
+    existing_by_date={}
+    for item in daily:
+        existing_by_date.setdefault(str(item.get("trade_date",""))[:10],[]).append(item)
     for label,blob in raw_sources:
         digest=hashlib.sha256(blob).hexdigest()
         rows,dt=parse_raw(blob,label)
-        # If a standard NSE bhavcopy filename encodes a date, it must agree
-        # with DATE1 inside the CSV. This prevents a wrongly renamed file
-        # from silently masquerading as another trading day.
+        # Filename is a hint, not the source of truth. DATE1 inside a
+        # structurally valid NSE file is authoritative; audit mismatches and
+        # re-check against the existing snapshot before deciding to import.
         base=Path(label.split("!/",1)[0]).name
-        match=re.fullmatch(r"sec_bhavdata_full_(\d{2})(\d{2})(\d{4})\.csv",base,re.IGNORECASE)
+        match=re.fullmatch(r"sec_bhavdata_full_(\\d{2})(\\d{2})(\\d{4})\\.csv",base,re.IGNORECASE)
+        expected=None
         if match:
             expected=f"{match.group(3)}-{match.group(2)}-{match.group(1)}"
-            if expected != dt:
-                # Remove only standalone standard-name CSVs whose filename date
-                # contradicts DATE1. Preserve valid uploads and continue.
-                source_path=Path(label)
-                if "!/" not in label and source_path.is_file():
-                    source_path.unlink()
-                    print(f"REMOVED_MISLABELED_RAW_FILE: {label}; filename_date={expected}; DATE1={dt}")
-                    continue
-                print(f"SKIPPED_MISLABELED_ARCHIVE_ENTRY: {label}; filename_date={expected}; DATE1={dt}")
+        mismatch=bool(expected and expected != dt)
+        if mismatch:
+            filename_date_mismatches.append({"file":label,"filename_date":expected,"content_date":dt})
+            old_rows=existing_by_date.get(dt,[])
+            # If the complete source payload is already present for that date,
+            # do not republish it merely because the filename date was wrong.
+            if old_rows and canonical_rows(rows)==canonical_rows(old_rows):
+                seen_files[label]={"sha256":digest,"trade_date":dt,"rows":0,"status":"duplicate_existing_snapshot","filename_date":expected}
+                print(f"RECHECK_DUPLICATE_EXISTING_SNAPSHOT: {label}; filename_date={expected}; DATE1={dt}; unchanged data, not publishing")
                 continue
+            print(f"RECHECK_ACCEPTED_CONTENT_DATE: {label}; filename_date={expected}; DATE1={dt}; source rows differ or date absent, validating for merge")
         # Exact byte-for-byte duplicate uploads are harmless: keep the first
         # copy and record the duplicate, rather than counting its rows twice.
         if digest in seen_digests:
-            seen_files[label]={"sha256":digest,"trade_date":dt,"rows":0,"duplicate_of":seen_digests[digest]}
+            seen_files[label]={"sha256":digest,"trade_date":dt,"rows":0,"duplicate_of":seen_digests[digest],"status":"byte_identical_duplicate"}
             print(f"Skipping byte-identical duplicate raw file: {label} (same content as {seen_digests[digest]})")
             continue
         seen_digests[digest]=label
-        incoming.extend(rows); seen_files[label]={"sha256":digest,"trade_date":dt,"rows":len(rows)}
+        incoming.extend(rows); seen_files[label]={"sha256":digest,"trade_date":dt,"rows":len(rows),"status":"accepted_content_date" if mismatch else "accepted"}
     if not incoming:
         raise ValueError("No valid NSE rows found: all raw uploads were invalid, duplicates, or removed")
     inc=pd.DataFrame(incoming)
@@ -200,7 +208,7 @@ def main():
         got=read_gz(out/name)
         if len(got)!=expected: raise ValueError(f"Round-trip row count mismatch for {name}")
     now=datetime.now(timezone.utc).isoformat()
-    manifest={"schema_version":1,"snapshot_date":latest_date,"snapshot_id":folder.split("/")[-1],"source":"NSE sec_bhavdata_full raw CSV; idempotent historical merge; PC V4 indicator formulas","uploaded_trade_dates":sorted({x["trade_date"] for x in incoming}),"raw_files":seen_files,"exported_at_utc":now,"datasets":{"stocks":{"file":"stocks.json.gz","rows":len(stocks),"content_encoding":"gzip"},"daily_market_data":{"file":"daily_market_data.json.gz","rows":len(daily),"content_encoding":"gzip"},"technical_indicators":{"file":"technical_indicators.json.gz","rows":len(inds),"content_encoding":"gzip","recalculated_all_dates":True}},"validation":{"complete":True,"gzip_payload_decoded_and_schema_validated":True,"daily_unique_symbol_date_keys":len(set(daily_keys)),"indicator_keys_match_daily":True,"ohlc_and_required_fields_validated":True,"legacy_rows_with_unavailable_delivery_data":legacy_delivery_unavailable,"stocks_unique_symbols":len(smap),"latest_date_unique_symbols":len(latest_syms),"latest_indicator_symbols":len(latest_inds),"daily_rows":len(daily),"technical_indicator_rows":len(inds),"validated_at_utc":now,"note":"All candidate payloads round-trip validated before latest pointer promotion. Historical rows with both delivery fields unavailable remain null; no delivery values are fabricated."}}
+    manifest={"schema_version":1,"snapshot_date":latest_date,"snapshot_id":folder.split("/")[-1],"source":"NSE sec_bhavdata_full raw CSV; idempotent historical merge; PC V4 indicator formulas","uploaded_trade_dates":sorted({x["trade_date"] for x in incoming}),"raw_files":seen_files,"filename_date_mismatches":filename_date_mismatches,"exported_at_utc":now,"datasets":{"stocks":{"file":"stocks.json.gz","rows":len(stocks),"content_encoding":"gzip"},"daily_market_data":{"file":"daily_market_data.json.gz","rows":len(daily),"content_encoding":"gzip"},"technical_indicators":{"file":"technical_indicators.json.gz","rows":len(inds),"content_encoding":"gzip","recalculated_all_dates":True}},"validation":{"complete":True,"gzip_payload_decoded_and_schema_validated":True,"daily_unique_symbol_date_keys":len(set(daily_keys)),"indicator_keys_match_daily":True,"ohlc_and_required_fields_validated":True,"legacy_rows_with_unavailable_delivery_data":legacy_delivery_unavailable,"stocks_unique_symbols":len(smap),"latest_date_unique_symbols":len(latest_syms),"latest_indicator_symbols":len(latest_inds),"daily_rows":len(daily),"technical_indicator_rows":len(inds),"validated_at_utc":now,"note":"All candidate payloads round-trip validated before latest pointer promotion. Filename/DATE1 mismatches are audited and rechecked against existing snapshot content; unchanged duplicates are not republished. Historical rows with both delivery fields unavailable remain null; no delivery values are fabricated."}}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
     candidate={"schema_version":1,"status":"validated","latest_data_date":latest_date,"published_at_utc":now,"source_snapshot":f"{folder}/manifest.json","datasets":{"stocks":f"{folder}/stocks.json.gz","daily_market_data":f"{folder}/daily_market_data.json.gz","technical_indicators":f"{folder}/technical_indicators.json.gz"},"validation":manifest["validation"]}
     LATEST.parent.mkdir(parents=True,exist_ok=True); LATEST.write_text(json.dumps(candidate,indent=2)+"\n")
