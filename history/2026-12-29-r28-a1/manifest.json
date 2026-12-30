@@ -1,0 +1,586 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-12-29",
+  "snapshot_id": "2026-12-29-r28-a1",
+  "source": "NSE sec_bhavdata_full raw CSV; idempotent historical merge; PC V4 indicator formulas",
+  "uploaded_trade_dates": [
+    "2026-09-09",
+    "2026-09-10",
+    "2026-09-11",
+    "2026-09-15",
+    "2026-09-16",
+    "2026-09-17",
+    "2026-09-18",
+    "2026-09-21",
+    "2026-09-22",
+    "2026-09-23",
+    "2026-09-24",
+    "2026-09-25",
+    "2026-09-28",
+    "2026-09-29",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-05",
+    "2026-10-06",
+    "2026-10-07",
+    "2026-10-08",
+    "2026-10-09",
+    "2026-10-12",
+    "2026-10-13",
+    "2026-10-14",
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-19",
+    "2026-10-21",
+    "2026-10-22",
+    "2026-10-23",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-28",
+    "2026-12-29"
+  ],
+  "raw_files": {
+    "bhavcopy-raw/manual/sec_bhavdata_full_01102026.csv": {
+      "sha256": "a59ef1a612abd664c4d002b2819c8e4e6764ad6bb8923764b3070bed2d10e336",
+      "trade_date": "2026-10-01",
+      "rows": 2908,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_01122026.csv": {
+      "sha256": "1fa4a1430cd6699f12c779cd2fc46fa6aa5d4014393222427f1c91d1f004114b",
+      "trade_date": "2026-12-01",
+      "rows": 2962,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_02102026.csv": {
+      "sha256": "a59ef1a612abd664c4d002b2819c8e4e6764ad6bb8923764b3070bed2d10e336",
+      "trade_date": "2026-10-01",
+      "rows": 0,
+      "duplicate_of": "bhavcopy-raw/manual/sec_bhavdata_full_01102026.csv",
+      "status": "byte_identical_duplicate"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_02112026.csv": {
+      "sha256": "c4126082e992b68490e7571627f0bfe71a944f4f009222cea1ddb14042cbc0fd",
+      "trade_date": "2026-11-02",
+      "rows": 2932,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_02122026.csv": {
+      "sha256": "50b9dda21eeba5cd1ce3647e1cd73652829c215c5d2d04de13e964297143c3b2",
+      "trade_date": "2026-12-02",
+      "rows": 2965,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_03112026.csv": {
+      "sha256": "f26888b7d8179410eb1176b0581787b40c06a76700944679493b37b62781be25",
+      "trade_date": "2026-11-03",
+      "rows": 2938,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_03122026.csv": {
+      "sha256": "12adf01cc4fe168da457f4c24e746cb24c6f438b9d539bd5ac7929ecdd30d643",
+      "trade_date": "2026-12-03",
+      "rows": 2966,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_04112026.csv": {
+      "sha256": "eba68f9e211dcf5b2e349acdf58240dcb06e2fc92b30dc1aafdc15b1efc3df47",
+      "trade_date": "2026-11-04",
+      "rows": 2936,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_04122026.csv": {
+      "sha256": "75c622c34df617c90015b2d641c9cb67e70e299579763c283dc141b6e7d3e0a4",
+      "trade_date": "2026-12-04",
+      "rows": 2963,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_05102026.csv": {
+      "sha256": "01d7601769534957dbff4102fdf8b009cf4bbea1a3c0283419c7b3e8ea366a8a",
+      "trade_date": "2026-10-05",
+      "rows": 2913,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_05112026.csv": {
+      "sha256": "f9ba221651f4983c539589c0e62138522affb8aa3de7fece7fd1242d802b9147",
+      "trade_date": "2026-11-05",
+      "rows": 2942,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_06102026.csv": {
+      "sha256": "98badad62b360b3f1430e3f818914f956abe2cab4b1b2d58a25ef8ce1f55ef2c",
+      "trade_date": "2026-10-06",
+      "rows": 2913,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_06112026.csv": {
+      "sha256": "e81782933a04f10eb73a23175e364f011cc80296b659ac9498ad9d4bea33c9c8",
+      "trade_date": "2026-11-06",
+      "rows": 2947,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_07102026.csv": {
+      "sha256": "b0471d0b4fd0b2269015fd12fd3a991f6fbe1ae6e9b386f7d93eda518f1d8328",
+      "trade_date": "2026-10-07",
+      "rows": 2912,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_07122026.csv": {
+      "sha256": "df7e0578f5400f946942d9ac6278642b894ec3f17345c2be7123ec9e5c2efa23",
+      "trade_date": "2026-12-07",
+      "rows": 2974,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_08102026.csv": {
+      "sha256": "e4d5f060a02b5d970785012c06722618a15aa717129989034904fba58b2794db",
+      "trade_date": "2026-10-08",
+      "rows": 2918,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_08122026.csv": {
+      "sha256": "8243ac531b1b1bd001ddd92b57da23ef8f57964537f5e5af8c1c0144dd844daa",
+      "trade_date": "2026-12-08",
+      "rows": 2970,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_09092026.csv": {
+      "sha256": "120371c9c79068404068434866b0a1ce6342833843a8b7ae92d5cc1ca98b7405",
+      "trade_date": "2026-09-09",
+      "rows": 2886,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_09102026.csv": {
+      "sha256": "08cce5711c359146c89a2a25e6b3ec7b5a4bb047611456ae43d6644a905602b6",
+      "trade_date": "2026-10-09",
+      "rows": 2909,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_09112026.csv": {
+      "sha256": "ed3c764b5a58368d95543146fec96d8534cc29cba6862cebf357a4f7d86c0093",
+      "trade_date": "2026-11-09",
+      "rows": 2946,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_09122026.csv": {
+      "sha256": "7339d2d133e167f1d22bad0e8a69477055d31767ab25540325c90438f0011a4a",
+      "trade_date": "2026-12-09",
+      "rows": 2969,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_10092026.csv": {
+      "sha256": "95be7b5566893d96ab21dc66518ba3e482e7ec139924bfa646a08ac089368d27",
+      "trade_date": "2026-09-10",
+      "rows": 2883,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_10112026.csv": {
+      "sha256": "ed3c764b5a58368d95543146fec96d8534cc29cba6862cebf357a4f7d86c0093",
+      "trade_date": "2026-11-09",
+      "rows": 0,
+      "duplicate_of": "bhavcopy-raw/manual/sec_bhavdata_full_09112026.csv",
+      "status": "byte_identical_duplicate"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_10122026.csv": {
+      "sha256": "41cb5c051e32368646ff4050be69df2badc0cd42e6d7c2a230bd5c77d2e3571d",
+      "trade_date": "2026-12-10",
+      "rows": 2968,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_11092026.csv": {
+      "sha256": "b87ff28f3b73d59eb3f29cdd3d5b8c42236865317cc5f9dc4772d0f8f23236b0",
+      "trade_date": "2026-09-11",
+      "rows": 2885,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_11112026.csv": {
+      "sha256": "d83003c4c46a2c9765b2c54d941ab95f5c64e779b3cb20790a4a9ac68d21a85a",
+      "trade_date": "2026-11-11",
+      "rows": 2944,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_11122026.csv": {
+      "sha256": "07286aa3e035431223c759efcc405a9f539d307b8eac0f17d1da102cbaf2c69b",
+      "trade_date": "2026-12-11",
+      "rows": 2972,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_12102026.csv": {
+      "sha256": "98ac6f67a08d3b122bbe10920754162b259b46a299bdf7db38c29222d90099a8",
+      "trade_date": "2026-10-12",
+      "rows": 2924,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_12112026.csv": {
+      "sha256": "353e958e149f082b915b7f1844a7ba7cf0e535db0d6329c3e0c24d2928974b04",
+      "trade_date": "2026-11-12",
+      "rows": 2948,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_13102026.csv": {
+      "sha256": "94494192a5657cc4854117bdca22a8f36d32080025dc24539c00553b340d2d38",
+      "trade_date": "2026-10-13",
+      "rows": 2914,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_13112026.csv": {
+      "sha256": "e61d9f43757c15650ed91d17a32ded435d16815a26deff5dd6c22bbbebbcc674",
+      "trade_date": "2026-11-13",
+      "rows": 2950,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_14102026.csv": {
+      "sha256": "b0972b00af6ee9521e584426973ed6e60ea73741df0fdff2135f0d83880bd9b3",
+      "trade_date": "2026-10-14",
+      "rows": 2914,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_14122026.csv": {
+      "sha256": "d0b2bd433ce8d188f240e0f35977cc5e6b7c689169c34635564501974ef62dd6",
+      "trade_date": "2026-12-14",
+      "rows": 2974,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_15092026.csv": {
+      "sha256": "6d1517bb90a7cc291ef118ed1a90a13762ddae612ea2a8ac09b9d3d9a0981354",
+      "trade_date": "2026-09-15",
+      "rows": 2893,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_15102026.csv": {
+      "sha256": "b5fbd15541453902f01586042d1ccf5bba274a6d1842f315ff70e97b9e0186ed",
+      "trade_date": "2026-10-15",
+      "rows": 2917,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_15122026.csv": {
+      "sha256": "1b01cef2750ed10bbc9e2a6eb81d141e92a2250af8dfd495eb374913ee6226b0",
+      "trade_date": "2026-12-15",
+      "rows": 2974,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_16092026.csv": {
+      "sha256": "5a8b8df0a19b3155982598b7d22b054d453f6a8bed13941463860828099f7369",
+      "trade_date": "2026-09-16",
+      "rows": 2886,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_16102026.csv": {
+      "sha256": "8afbcce6d74f667f910213f8e1405092676f977f6e0693e1c082d7e13966a162",
+      "trade_date": "2026-10-16",
+      "rows": 2919,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_16112026.csv": {
+      "sha256": "984cff285eb2593f07f744179dc24591e7f829cf9d1858a03e7d17229f922d80",
+      "trade_date": "2026-11-16",
+      "rows": 2957,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_16122026.csv": {
+      "sha256": "affa389793044a6846d9ae6f9d2ea700a4cd360af89a4f482ca0d36e57fdad3e",
+      "trade_date": "2026-12-16",
+      "rows": 2978,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_17092026.csv": {
+      "sha256": "e797ae9357d275555b0d18bf7e18e0a498c6ef11acd76f0c59b148bbe63424a5",
+      "trade_date": "2026-09-17",
+      "rows": 2888,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_17112026.csv": {
+      "sha256": "30ceac066a20abe1272bdd479a04cc8d777eb43b9d774431a392dc03d947b8c5",
+      "trade_date": "2026-11-17",
+      "rows": 2951,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_17122026.csv": {
+      "sha256": "0c2e574dd74e833b28dff49faea05664358cd9191cb99c5f4ea8847c36992b14",
+      "trade_date": "2026-12-17",
+      "rows": 2983,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_18092026.csv": {
+      "sha256": "b01629d95bd5cb62e3c76bfb327a1cb03b5996f5186091d82470b0c8b21846ce",
+      "trade_date": "2026-09-18",
+      "rows": 2895,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_18112026.csv": {
+      "sha256": "96249a8886a3bf8930fa21de4a41bf2961bef142e51dea78035b35d5bb621b75",
+      "trade_date": "2026-11-18",
+      "rows": 2947,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_18122026.csv": {
+      "sha256": "f483a67f0bff49c691be457e2910642993dd1d942a0584563191ac7b1f146ed2",
+      "trade_date": "2026-12-18",
+      "rows": 2978,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_19102026.csv": {
+      "sha256": "c9be4a9270c402f4b1296440d523fad34940a42a2b150ac3201b39dd54e93f44",
+      "trade_date": "2026-10-19",
+      "rows": 2922,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_19112026.csv": {
+      "sha256": "b56c51aed13becb823543dafb6aa3d4b2bc7f0f67d7bec9dd38b95bdeb5201b4",
+      "trade_date": "2026-11-19",
+      "rows": 2949,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_20102026.csv": {
+      "sha256": "c9be4a9270c402f4b1296440d523fad34940a42a2b150ac3201b39dd54e93f44",
+      "trade_date": "2026-10-19",
+      "rows": 0,
+      "duplicate_of": "bhavcopy-raw/manual/sec_bhavdata_full_19102026.csv",
+      "status": "byte_identical_duplicate"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_20112026.csv": {
+      "sha256": "ec8f1f246ad97ec2b4b57fd06a81084257d45c82b51af5072edbf586a9faaaa3",
+      "trade_date": "2026-11-20",
+      "rows": 2947,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_21092026.csv": {
+      "sha256": "8e21f796a3a72a87da10f1ce404bcdadd2258fe1e0529772f7505745bc076011",
+      "trade_date": "2026-09-21",
+      "rows": 2906,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_21102026.csv": {
+      "sha256": "1e05e1696d50babd9d1a6b6e0b9aaf156e7a1d7a7c30da703002f540eff63120",
+      "trade_date": "2026-10-21",
+      "rows": 2916,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_21122026.csv": {
+      "sha256": "ec79298c20d731f7a690023c1e354728c4064ee862455564b78703262e76fdae",
+      "trade_date": "2026-12-21",
+      "rows": 2986,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_22092026.csv": {
+      "sha256": "bf0e2724f716ec7b30197677775fa9db6dc22fcaf2207b7889299975f9c26ce1",
+      "trade_date": "2026-09-22",
+      "rows": 2894,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_22102026.csv": {
+      "sha256": "ed7f4f4347f5a9c07580356f6907aad630f34ff7715b69e7b530c6aa7c1f66cb",
+      "trade_date": "2026-10-22",
+      "rows": 2915,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_22122026.csv": {
+      "sha256": "255c7e05af23923a4f6393d24a50a2feded2128254a5af5042caac713a5d9c5b",
+      "trade_date": "2026-12-22",
+      "rows": 2982,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_23092026.csv": {
+      "sha256": "ac220b4297df1a4fbf45fdaf15ac920d6cdb75f8e119a2609cdb5a36a950b641",
+      "trade_date": "2026-09-23",
+      "rows": 2901,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_23102026.csv": {
+      "sha256": "700b53eee44098ec0a2f28502ce4a61f9990af650afd279ef1e68c1e84cd655d",
+      "trade_date": "2026-10-23",
+      "rows": 2925,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_23112026.csv": {
+      "sha256": "2e0ccd57f1b58cfe02aef71cb80e9a9ef51e64f4e334a5ba1278a63a3010b82a",
+      "trade_date": "2026-11-23",
+      "rows": 2953,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_23122026.csv": {
+      "sha256": "a735d8127365fef5be258bd3b118347eb9a98896818aa1a48fb643cd2636f1d4",
+      "trade_date": "2026-12-23",
+      "rows": 2981,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_24092026.csv": {
+      "sha256": "d0473a97ff31476e8afdc520cc4c01ad4673638bf45fc81086703d45705172cd",
+      "trade_date": "2026-09-24",
+      "rows": 2900,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_24112026.csv": {
+      "sha256": "2e0ccd57f1b58cfe02aef71cb80e9a9ef51e64f4e334a5ba1278a63a3010b82a",
+      "trade_date": "2026-11-23",
+      "rows": 0,
+      "duplicate_of": "bhavcopy-raw/manual/sec_bhavdata_full_23112026.csv",
+      "status": "byte_identical_duplicate"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_24122026.csv": {
+      "sha256": "546d9bb483d1becbe11cd78749f80841a42966f80fcd6552d4157c6287d790de",
+      "trade_date": "2026-12-24",
+      "rows": 2981,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_25092026.csv": {
+      "sha256": "002d5f0bfc3b4f18e88b10916a8753238cf460acc04b4296217766f4749facac",
+      "trade_date": "2026-09-25",
+      "rows": 2899,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_25112026.csv": {
+      "sha256": "23c95036d75c48b8b896e4a5b11ea7073e15c40cb62011958c189e623cb9cdca",
+      "trade_date": "2026-11-25",
+      "rows": 2950,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_26102026.csv": {
+      "sha256": "0a6079a40b17a3bbfaeace9c5d8dfcefe2e8dbd6d4a139433c52451de2d3c235",
+      "trade_date": "2026-10-26",
+      "rows": 2930,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_26112026.csv": {
+      "sha256": "2d3a4b9cc4bfff78e95e0a1cbb22529c58bef522fdbfd461804eefe52e387ab8",
+      "trade_date": "2026-11-26",
+      "rows": 2960,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_27102026.csv": {
+      "sha256": "798c709d0a1028aca4fe4577c6363630b1e20b19ce89c7daf820601803cf8c07",
+      "trade_date": "2026-10-27",
+      "rows": 2925,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_27112026.csv": {
+      "sha256": "784a7ca66cac4c398f8d9f4795f80321de98a5e954c7430e22c53c9ead024497",
+      "trade_date": "2026-11-27",
+      "rows": 2963,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_28092026.csv": {
+      "sha256": "e8c487d91661ed1618dd9f2b448dff05fc90343f1a107969bf03538598e21739",
+      "trade_date": "2026-09-28",
+      "rows": 2910,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_28102026.csv": {
+      "sha256": "567be81b423dee706c91a1e79842ec8f875fe48a87b1212350067a2f7a62d720",
+      "trade_date": "2026-10-28",
+      "rows": 2922,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_28122026.csv": {
+      "sha256": "ec7d7438a05063542fbcb42c02e7afd480f87934c6b3967e18ac51b4384e82e0",
+      "trade_date": "2026-12-28",
+      "rows": 2995,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_29092026.csv": {
+      "sha256": "07a370a380d0d99b56583451f4068a91bc9ddf9bc0bf936a5ae7524a087cdc36",
+      "trade_date": "2026-09-29",
+      "rows": 2902,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_29102026.csv": {
+      "sha256": "584c86f61e6bc03a6326a77be909dd67da5c936383a01b8759f1f7b7b82a189d",
+      "trade_date": "2026-10-29",
+      "rows": 2927,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_29122026.csv": {
+      "sha256": "28d974684140e1195b051dbd6312b5dd120b9c2809364403c19519ef3a141b13",
+      "trade_date": "2026-12-29",
+      "rows": 2992,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_30092026.csv": {
+      "sha256": "d7c50dbb8c51d6dec20cee52bb478887a5d3c95946fa27539e89b83476ce0d89",
+      "trade_date": "2026-09-30",
+      "rows": 2903,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_30102026.csv": {
+      "sha256": "f9f7c6f166980231e0bd3fc911be0773c1a5b301a41fd668f024e4cde411a7f7",
+      "trade_date": "2026-10-30",
+      "rows": 2919,
+      "status": "accepted"
+    },
+    "bhavcopy-raw/manual/sec_bhavdata_full_30112026.csv": {
+      "sha256": "372d1fb08faf54b8ff9452ca67ce85f5b6aca6801e33230bba86aa943217d253",
+      "trade_date": "2026-11-30",
+      "rows": 2969,
+      "status": "accepted"
+    }
+  },
+  "filename_date_mismatches": [],
+  "exported_at_utc": "2026-12-30T02:27:52.819561+00:00",
+  "datasets": {
+    "stocks": {
+      "file": "stocks.json.gz",
+      "rows": 3055,
+      "content_encoding": "gzip"
+    },
+    "daily_market_data": {
+      "file": "daily_market_data.json.gz",
+      "rows": 313117,
+      "content_encoding": "gzip"
+    },
+    "technical_indicators": {
+      "file": "technical_indicators.json.gz",
+      "rows": 313117,
+      "content_encoding": "gzip",
+      "recalculated_all_dates": true
+    }
+  },
+  "validation": {
+    "complete": true,
+    "gzip_payload_decoded_and_schema_validated": true,
+    "validated_at_utc": "2026-12-30T02:27:56.059302+00:00",
+    "stocks_unique_symbols": 3055,
+    "latest_date_unique_symbols": 2992,
+    "daily_rows": 313117,
+    "technical_indicator_rows": 313117,
+    "note": "Automated GitHub Actions validation passed."
+  }
+}
