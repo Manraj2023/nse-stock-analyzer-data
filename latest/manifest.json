@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
   "status": "validated",
-  "latest_data_date": "2026-12-30",
-  "published_at_utc": "2026-12-31T01:30:24.571847+00:00",
-  "source_snapshot": "history/2026-12-30-r29-a1/manifest.json",
+  "latest_data_date": "2026-12-31",
+  "published_at_utc": "2026-12-31T13:28:44.654685+00:00",
+  "source_snapshot": "history/2026-12-31-r30-a1/manifest.json",
   "datasets": {
-    "stocks": "history/2026-12-30-r29-a1/stocks.json.gz",
-    "daily_market_data": "history/2026-12-30-r29-a1/daily_market_data.json.gz",
-    "technical_indicators": "history/2026-12-30-r29-a1/technical_indicators.json.gz"
+    "stocks": "history/2026-12-31-r30-a1/stocks.json.gz",
+    "daily_market_data": "history/2026-12-31-r30-a1/daily_market_data.json.gz",
+    "technical_indicators": "history/2026-12-31-r30-a1/technical_indicators.json.gz"
   },
   "validation": {
     "complete": true,
     "gzip_payload_decoded_and_schema_validated": true,
-    "validated_at_utc": "2026-12-31T01:30:24.571834+00:00",
+    "validated_at_utc": "2026-12-31T13:28:44.654668+00:00",
     "stocks_unique_symbols": 3059,
-    "latest_date_unique_symbols": 2993,
-    "daily_rows": 316110,
-    "technical_indicator_rows": 316110,
+    "latest_date_unique_symbols": 2997,
+    "daily_rows": 319107,
+    "technical_indicator_rows": 319107,
     "note": "Automated GitHub Actions validation passed.",
-    "latest_indicator_symbols": 2993
+    "latest_indicator_symbols": 2997
   }
 }
